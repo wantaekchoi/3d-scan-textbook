@@ -111,13 +111,17 @@ code{font:14px ui-monospace,Menlo,monospace;background:var(--tint);padding:2px 5
 <h3><span class="no">2.1</span>위 그림과 옆 그림 맞춰 보기</h3>
 <p><b>두 그림은 가로 자리가 같습니다.</b> 위에서 본 모양만으로는 높이를 알 수 없으니, 궁금한 곳이 있으면 옆 그림에서 같은 가로 자리를 찾아 높이를 확인하세요.</p>
 <div class="ex" id="ex2"><h4>예제 2. 저녁 거리</h4><div>
-<p>코드로 지은 가짜 거리를 같은 길로 걸으며 8초씩 두 번 찍었습니다. 멈춘 거리에는 움직이는 것이 하나도 없고 카메라도 흔들리지 않습니다. 붐비는 거리에서는 손에 들고 걸을 때처럼 화면이 흔들립니다. 안개 속으로 차와 사람이 지나가고, 건너편 가게에서는 불이 납니다.</p>
-<div class="two"><figure><video controls muted playsinline preload="metadata" src="ex2/plain.mp4" style="width:100%"></video><figcaption>멈춘 거리 (3.7MB)</figcaption></figure><figure><video controls muted playsinline preload="metadata" src="ex2/all.mp4" style="width:100%"></video><figcaption>붐비는 거리 (2.5MB)</figcaption></figure></div>
-<p>붐비는 거리에 넣은 것을 하나씩 켜면 이렇습니다. 마지막 장만 차에 번짐을 더했습니다. 번짐은 빨리 움직이는 것이 사진에서 흐릿하게 늘어나는 현상입니다.</p>
+<p>코드로 지은 가짜 거리를 같은 길로 걸으며 8초씩 두 번 찍었습니다. 1.3절에서 말한 대로 몸은 앞으로 가고 카메라는 길 건너 가게를 봅니다. 멈춘 거리에는 움직이는 것이 하나도 없고 카메라도 흔들리지 않습니다. 붐비는 거리에서는 손에 들고 걸을 때처럼 화면이 흔들립니다. 안개 속으로 차와 사람이 지나가고 낙엽이 날립니다.</p>
+<div class="two"><figure><video controls muted playsinline preload="metadata" src="ex2/plain.mp4" style="width:100%"></video><figcaption>멈춘 거리 (2.7MB)</figcaption></figure><figure><video controls muted playsinline preload="metadata" src="ex2/all.mp4" style="width:100%"></video><figcaption>붐비는 거리 (2.4MB)</figcaption></figure></div>
+<p>붐비는 거리에 넣은 것을 하나씩 켜면 이렇습니다. 여러 가지가 한눈에 보이도록 카메라를 길 앞쪽으로 돌려 찍었습니다. 불이 난 가게와 하늘의 구름은 위 영상에 나오지 않습니다. 마지막 장만 차에 번짐을 더했습니다. 번짐은 빨리 움직이는 것이 사진에서 흐릿하게 늘어나는 현상입니다.</p>
 <figure><img src="ex2/elements.webp" alt="같은 자리에서 본 거리 아홉 장. 요소를 하나씩 켠 모습" loading="lazy" style="width:100%"></figure>
 <p class="cap2">윗줄: 아무것도 안 켬, 안개, 구름. 가운뎃줄: 가로등과 간판 불, 불과 연기, 차. 아랫줄: 사람, 낙엽, 차와 번짐</p>
 <p>3D로 만들려면 사진 여러 장에서 <b>움직이지 않은 같은 점</b>을 찾아야 합니다. 차와 사람, 낙엽은 사진을 찍는 사이에 자리를 옮겨서 방해가 됩니다. 안개는 먼 곳의 무늬를 흐리게 합니다.</p>
-<div class="todo"><b>계산 중.</b> 두 영상으로 만든 점검 그림과 3D를 여기에 덧붙입니다.</div>
+<p><b>카메라를 앞쪽으로 돌리면 어떻게 될까요?</b> 같은 멈춘 거리를 같은 길로 걸으며, 카메라만 걷는 방향에서 24도 옆을 보게 하고 찍었습니다.</p>
+<div class="two"><figure><video controls muted playsinline preload="metadata" src="ex2/diagonal.mp4" style="width:100%"></video><figcaption>앞을 비스듬히 본 영상 (3.7MB)</figcaption></figure><figure><img src="ex2/diagonal-top.webp" alt="비스듬히 찍은 영상으로 찾은 점을 위에서 본 그림. 왼쪽 건물 모서리가 직각보다 넓게 벌어져 있음" loading="lazy" style="width:100%"><figcaption>찾은 점을 위에서 본 그림. 빨간 선이 걸은 길</figcaption></figure></div>
+<p>왼쪽 가운데에서 긴 선이 꺾인 곳은 건물 모서리입니다. 실제로는 90도인데 130도쯤으로 벌어졌습니다. 프로그램이 렌즈를 실제보다 훨씬 넓은 렌즈로 착각했기 때문입니다. 1.4절에서 본 것처럼 카메라가 한 방향만 보면 이런 착각이 생기기 쉽습니다. 비스듬히 보고 찍으면 벽까지의 거리뿐 아니라 모서리의 각도까지 틀어집니다.</p>
+<p>사진 120장의 자리를 모두 찾았고, 어긋남(계산한 점을 사진 위에 다시 표시했을 때 빗나간 거리)도 0.52픽셀로 작습니다. 이 두 숫자만 보면 잘된 것 같습니다. 하지만 각도 차이(한 점을 본 시선들이 벌어진 정도)는 7도로, 예제 1의 20도보다 훨씬 작습니다. 숫자 읽는 법은 5장에 있습니다.</p>
+<div class="todo"><b>계산 중.</b> 옆을 보고 찍은 두 영상으로 만든 점검 그림과 3D를 여기에 덧붙입니다.</div>
 </div></div>
 
 <div class="sum"><b class="t">핵심 정리</b><ul>
