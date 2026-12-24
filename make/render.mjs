@@ -1,19 +1,20 @@
 // 가상 전시실을 만들고 카메라를 움직여 영상으로 뽑는다. 실제 장소·사람·상표가 없다. 질감도 여기서 그린다.
 //   cd make && npm i && node render.mjs walk|turn <출력 폴더> [장면 수]
+//   node render.mjs <카메라.json> <출력 폴더>   [{eye, target}, ...] 자리마다 그림 한 장. 만든 3D 와 비교할 때 쓴다
 // 결과: <출력 폴더>/<이름>.mp4 와 진짜 카메라 자리 <이름>-정답.json
 import { createServer } from 'node:http';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright-core';
 
-const [move, out, count = '300'] = process.argv.slice(2), N = +count;
+const [arg, out, count = '300'] = process.argv.slice(2), cams = arg?.endsWith('.json') && JSON.parse(await readFile(arg)), move = cams ? 'cams' : arg, N = cams ? cams.length : +count;
 const paths = {
   // 옆으로 걷기: 앞을 보고 8m 옆으로. 손 흔들림을 조금 넣는다
   walk: t => { const x = -4 + 8 * t, s = Math.sin(t * 60) * .012; return { eye: [x, 1.4 + s, 0], target: [x + s, 1.3 + s, -5] }; },
   // 제자리에서 돌기: 같은 자리에서 왼쪽 45도에서 오른쪽 45도까지
   turn: t => { const a = (t - .5) * Math.PI / 2; return { eye: [0, 1.4, 0], target: [Math.sin(a) * 5, 1.3, -Math.cos(a) * 5] }; },
 };
-if (!paths[move] || !out) { console.error('node render.mjs walk|turn <출력 폴더> [장면 수]'); process.exit(1); }
+if (!(cams || paths[move]) || !out) { console.error('node render.mjs walk|turn|<카메라.json> <출력 폴더> [장면 수]'); process.exit(1); }
 
 const page = `<!doctype html><script type="importmap">{"imports":{"crucible":"/node_modules/@codepawlhq/crucible/build/crucible.module.js"}}</script>
 <canvas width="1280" height="720"></canvas><script type="module">
@@ -56,10 +57,11 @@ const tab = await browser.newPage(); tab.on('pageerror', e => { console.error(e.
 await tab.goto(`http://127.0.0.1:${server.address().port}/`); await tab.waitForFunction(() => window.shot);
 const truth = [];
 for (let i = 0; i < N; i++) {
-  const c = paths[move](i / (N - 1)); truth.push(c);
+  const c = cams ? cams[i] : paths[move](i / (N - 1)); truth.push(c);
   await writeFile(`${out}/${move}/${String(i + 1).padStart(5, '0')}.jpg`, Buffer.from((await tab.evaluate(c => window.shot(c), c)).split(',')[1], 'base64'));
 }
 await browser.close(); server.close();
+if (cams) process.exit();
 await writeFile(`${out}/${move}-정답.json`, JSON.stringify(truth));
 execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', '30', '-i', `${out}/${move}/%05d.jpg`, '-c:v', 'libx264', '-crf', '16', '-pix_fmt', 'yuv420p', `${out}/${move}.mp4`]);
 console.log(`${out}/${move}.mp4`, N, '장면');

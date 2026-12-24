@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>영상으로 만든 3D, 점검 그림 읽기</title>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>폰 영상으로 3D 만들기, 학습 전에 확인할 것</title>
 <style>
 :root{--ink:#1c2430;--soft:#5a6472;--line:#cfd5dd;--key:#1f4e8c;--tint:#eef3f9;--red:#c8281f}
 *{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:17px/1.8 'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:break-word}
@@ -18,164 +18,169 @@ figcaption{font-size:15px;line-height:1.6;color:var(--soft);padding-top:8px}figc
 .scroll{overflow-x:auto;margin:16px 0}table{border-collapse:collapse;width:100%;font-size:clamp(13.5px,3.7vw,15.5px);line-height:1.55;font-variant-numeric:tabular-nums;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}caption{text-align:left;font-weight:700;padding-bottom:6px;font-size:15px}th,td{text-align:left;padding:9px 8px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:700}
 code{font:14px ui-monospace,Menlo,monospace;background:var(--tint);padding:2px 5px;word-break:break-all}@media print{section{break-before:page}.ex,figure,.lab{break-inside:avoid}}
 .todo{border:2px dashed var(--key);padding:12px 18px;margin:20px 0}.todo b{color:var(--key)}</style></head>
-<body><main><header><h1>영상으로 만든 3D, 점검 그림 읽기</h1><p>폰 영상으로 3D를 만들 때, 학습을 시작하기 전에 결과를 판정하는 법</p></header>
+<body><main><header><h1>폰 영상으로 3D 만들기, 학습 전에 확인할 것</h1><p>오래 걸리는 학습(3D를 칠하는 단계)을 시작하기 전에, 점검 그림을 보고 이대로 갈지 다시 찍을지 정하는 법</p></header>
 <nav class="toc"><b>차례</b><ol>
 <li><a href="#c1"><span>1장</span>사진에서 거리를 알아내는 원리</a></li>
-<li><a href="#c2"><span>2장</span>점검 그림의 구성</a></li>
-<li><a href="#c3"><span>3장</span>길 판독</a></li>
-<li><a href="#c4"><span>4장</span>벽 판독</a></li>
-<li><a href="#c5"><span>5장</span>숫자 판독</a></li>
-<li><a href="#c6"><span>6장</span>나눠 찍은 영상과 빈 앞쪽</a></li>
-<li><a href="#c7"><span>7장</span>판정과 재촬영</a></li>
+<li><a href="#c2"><span>2장</span>점검 그림에 보이는 것</a></li>
+<li><a href="#c3"><span>3장</span>걸은 길부터 보기</a></li>
+<li><a href="#c4"><span>4장</span>벽이 두꺼워 보일 때</a></li>
+<li><a href="#c5"><span>5장</span>점검 숫자는 마지막에 보기</a></li>
+<li><a href="#c6"><span>6장</span>영상을 나눠 찍었을 때, 앞쪽이 비었을 때</a></li>
+<li><a href="#c7"><span>7장</span>학습할까, 다시 찍을까</a></li>
+<li><a href="#made"><span>덧붙임</span>예제 영상을 만든 이야기</a></li>
 </ol></nav>
 
 <section id="c1"><h2><span class="no">1장</span>사진에서 거리를 알아내는 원리</h2>
 <div class="goal"><b>학습 목표</b><ul>
-<li>카메라가 옆을 보게 들고 걷는 까닭을 설명할 수 있다.</li>
-<li>벽이 두껍게 나오는 까닭을 설명할 수 있다.</li>
+<li>카메라가 옆을 보게 들고 걷는 이유</li>
+<li>벽이 두껍게 나오는 까닭</li>
 </ul></div>
 
-<h3><span class="no">1.1</span>시차</h3>
-<p>영상에는 폰이 어디 있었는지 적혀 있지 않다. 프로그램은 여러 사진에서 같은 점을 찾고, 그 점이 화면에서 옮겨 간 정도로 폰의 자리와 점까지의 거리를 함께 계산한다.</p>
+<h3><span class="no">1.1</span>시차로 거리 재기</h3>
+<p>영상에는 폰이 어디 있었는지 적혀 있지 않습니다. 그래서 프로그램은 여러 사진에서 같은 점을 찾고, 그 점이 화면에서 옮겨 간 정도로 폰의 자리와 점까지의 거리를 함께 계산합니다.</p>
 <div class="def"><b>시차</b> 보는 자리를 옮겼을 때 가까운 물건이 먼 물건보다 화면에서 더 많이 움직이는 현상.</div>
 <div class="lab"><div class="seg"><button id="walk" aria-pressed="true">옆으로 걷기</button><button id="turn" aria-pressed="false">제자리에서 돌기</button></div>
 <div class="two"><div><svg viewBox="0 0 360 230" role="img" aria-label="폰 화면 속 가까운 의자와 먼 창문"><rect width="360" height="230" fill="#dfe6e0"/><rect y="140" width="360" height="90" fill="#c5cfc6"/>
 <g id="far"><rect x="150" y="38" width="60" height="58" fill="#9db7c4" stroke="#5b645f" stroke-width="3"/><path d="M180 38v58M150 67h60" stroke="#5b645f" stroke-width="3"/></g>
 <g id="near" fill="none" stroke="#1d2320" stroke-width="9" stroke-linecap="round"><path d="M152 78v104M152 134h56v48"/></g></svg><p class="cap">폰 화면</p></div><div><svg viewBox="0 0 360 230" role="img" aria-label="위에서 본 폰, 의자, 창문의 자리"><g id="top"></g></svg><p class="cap">위에서 본 모습</p></div></div>
-<label for="mv">폰을 움직여 보세요</label><input id="mv" type="range" min="-50" max="50" value="0"><p id="mvt" aria-live="polite"></p></div><p><b>그림 1-1.</b> 옆으로 걸으면 의자와 창문이 다르게 움직여 거리를 알 수 있다. 제자리에서 돌면 똑같이 움직여 거리를 알 수 없다. 빨간 점선은 처음 자리와 지금 자리에서 의자를 본 시선이다.</p>
+<label for="mv">폰을 움직여 보세요</label><input id="mv" type="range" min="-50" max="50" value="0"><p id="mvt" aria-live="polite"></p></div><p><b>그림 1-1.</b> 옆으로 걸을 때와 제자리에서 돌 때의 차이. 걸을 때는 의자가 창문보다 많이 움직여 거리 계산 가능, 돌 때는 둘이 똑같이 움직여 계산 불가. 빨간 점선은 처음 자리와 지금 자리에서 의자를 본 시선.</p>
 <div class="todo"><b>예제 1 자리.</b> 같은 곳을 옆으로 걸으며 찍은 것과 제자리에서 돌며 찍은 것의 결과 비교.</div>
 
-<h3><span class="no">1.2</span>각도 차이와 오차</h3>
-<p>한 점을 두 자리에서 볼 때, 두 시선이 이루는 각이 작으면 화면에서 점을 조금만 잘못 짚어도 거리가 크게 틀린다. 틀리는 방향은 주로 <b>보는 방향의 앞뒤</b>다.</p>
-<div class="lab"><svg viewBox="0 0 360 310" role="img" aria-label="두 자리에서 한 점을 볼 때 점이 있을 수 있는 범위"><g id="rays"></g></svg>
-<label for="an">두 자리에서 본 각도: <span id="anv"></span></label><input id="an" type="range" min="4" max="25" value="5"><p id="ant" aria-live="polite"></p></div><p><b>그림 1-2.</b> 빨간 부분은 점이 있을 수 있는 범위다. 잘 보이게 실제보다 부풀려 그렸다.</p>
-<p>각도가 같아도 점이 멀면 오차가 커진다. 그래서 먼 벽은 가까운 벽보다 두껍게 나온다.</p>
+<h3><span class="no">1.2</span>각도가 작을 때 커지는 오차</h3>
+<p>한 점을 두 자리에서 본다고 해 보겠습니다. 두 시선이 이루는 각이 작으면 화면에서 점을 조금만 잘못 짚어도 거리가 크게 틀리는데, 주로 <b>보는 방향의 앞뒤</b>로 틀립니다.</p>
+<div class="lab"><svg viewBox="0 0 360 310" role="img" aria-label="폰 두 자리에서 한 점을 본 시선과 그 점이 있을 수 있는 범위"><g id="rays"></g></svg>
+<label for="an">두 시선이 벌어진 각도: <span id="anv"></span></label><input id="an" type="range" min="4" max="25" value="5"><p id="ant" aria-live="polite"></p></div><p><b>그림 1-2.</b> 점이 있을 수 있는 범위(빨간 부분). 잘 보이게 실제보다 부풀린 그림.</p>
+<p>각도가 같아도 점이 멀면 오차가 커집니다. 먼 벽이 가까운 벽보다 두껍게 나오는 것도 이 때문입니다.</p>
 
 <h3><span class="no">1.3</span>걷는 법</h3>
-<p><b>몸은 평소처럼 앞으로 걷고, 카메라는 옆을 보게 든다.</b> 몸까지 옆으로 돌릴 필요는 없다. 가까운 벽은 화면에서 빨리 지나가므로 천천히 걷는다. 한 번 지나가면 한쪽 면만 찍히니, 반대쪽은 돌아오면서 찍는다.</p>
+<p><b>몸은 평소처럼 앞으로 걷고, 카메라는 옆을 보게 드세요.</b> 앞을 보고 걸으면 정면에 있는 물건은 걸어도 보는 각도가 거의 바뀌지 않아서 거리가 크게 틀립니다. 그렇다고 몸까지 옆으로 돌릴 필요는 없습니다. 가까운 벽은 화면에서 빨리 지나가니 천천히 걷는 편이 좋습니다. 한 번 지나가면 한쪽 면만 찍히므로, 반대쪽은 돌아오면서 찍으면 됩니다.</p>
 
 <div class="sum"><b class="t">핵심 정리</b><ul>
-<li>거리는 폰을 옮겨야 알 수 있다. 돌리기만 해서는 알 수 없다.</li>
-<li>앞으로 걸으며 카메라는 옆을 보게 든다.</li>
-<li>각도 차이가 작을수록, 물건이 멀수록 점이 앞뒤로 퍼진다.</li>
+<li>제자리에서 돌며 찍은 영상으로는 거리 계산 불가</li>
+<li>앞을 보고 걸으면 정면 물건의 거리 오차가 커지므로, 카메라는 옆을 보게 들기</li>
+<li>각도 차이가 작을수록, 물건이 멀수록 점이 앞뒤로 크게 퍼짐</li>
 </ul></div></section>
 
-<section id="c2"><h2><span class="no">2장</span>점검 그림의 구성</h2>
+<section id="c2"><h2><span class="no">2장</span>점검 그림에 보이는 것</h2>
 <div class="goal"><b>학습 목표</b><ul>
-<li>위에서 본 그림과 옆에서 본 그림을 짝지어 읽을 수 있다.</li>
+<li>위에서 본 그림과 옆에서 본 그림을 짝지어 읽기</li>
 </ul></div>
-<p>점검 그림은 자리 계산이 끝나고 학습(3D를 칠하는 단계)을 시작하기 전에 그린다. 왼쪽이 위에서 본 것, 오른쪽이 옆에서 본 것이다.</p>
+<p>점검 그림은 자리 계산이 끝나고 학습(3D를 칠하는 단계)을 시작하기 전에 그립니다. 왼쪽이 위에서 본 것, 오른쪽이 옆에서 본 것입니다.</p>
 <div class="scroll"><table><caption>표 2-1. 그림에 나오는 것</caption>
 <tr><th>표시</th><th>뜻</th></tr>
-<tr><td>빨간 점</td><td>사진을 찍은 폰의 자리. 이어지면 걸은 길이 된다</td></tr>
+<tr><td>빨간 점</td><td>사진을 찍은 폰의 자리. 이어지면 걸은 길</td></tr>
 <tr><td>색 있는 작은 점</td><td>사진 여러 장에서 함께 찾은 물건의 한 점</td></tr>
 <tr><td>빈 곳</td><td>찍지 않았거나, 가려졌거나, 무늬가 없어 점을 못 찾은 곳</td></tr>
 </table></div>
 
-<h3><span class="no">2.1</span>두 그림 짝짓기</h3>
-<p><b>두 그림은 가로 자리가 같다.</b> 위에서 본 모양만으로는 높이를 알 수 없으므로, 옆 그림의 같은 가로 자리에서 높이를 확인한다.</p>
-<div class="todo"><b>예제 2 자리.</b> 잘 된 영상 하나의 위 그림과 옆 그림. 이 책의 기준이 된다.</div>
+<h3><span class="no">2.1</span>위 그림과 옆 그림 맞춰 보기</h3>
+<p><b>두 그림은 가로 자리가 같습니다.</b> 위에서 본 모양만으로는 높이를 알 수 없으니, 궁금한 곳이 있으면 옆 그림에서 같은 가로 자리를 찾아 높이를 확인하세요.</p>
+<div class="todo"><b>예제 2 자리.</b> 잘 된 영상 하나의 위 그림과 옆 그림. 이 책의 기준.</div>
 
 <div class="sum"><b class="t">핵심 정리</b><ul>
-<li>빈 곳은 벽이 없다는 뜻이 아니라 점을 못 찾았다는 뜻이다.</li>
-<li>위 그림에서 궁금한 것은 옆 그림의 같은 가로 자리에서 높이를 본다.</li>
+<li>빈 곳은 점을 못 찾은 곳. 벽이 있을 수도 있음</li>
+<li>높이는 옆 그림의 같은 가로 자리에서 확인</li>
 </ul></div></section>
 
-<section id="c3"><h2><span class="no">3장</span>길 판독</h2>
+<section id="c3"><h2><span class="no">3장</span>걸은 길부터 보기</h2>
 <div class="goal"><b>학습 목표</b><ul>
-<li>길의 끊김, 빠짐, 이탈을 구별할 수 있다.</li>
+<li>길이 끊긴 곳, 빠진 곳, 벗어난 곳 구별하기</li>
 </ul></div>
-<p>가장 먼저 길을 본다. 걸은 사람이 그 길을 가장 잘 알기 때문이다. 폰의 자리가 틀리면 그 사진으로 만든 벽도 틀린 곳에 놓인다.</p>
-<div class="scroll"><table><caption>표 3-1. 길에 생기는 세 가지 문제</caption>
-<tr><th>문제</th><th>그림에서</th><th>원인</th></tr>
-<tr><td>끊김</td><td>이웃한 사진끼리 멀리 떨어진다</td><td>자리 계산이 틀렸다</td></tr>
-<tr><td>빠짐</td><td>길 중간이 빈다</td><td>그 사이 사진이 자리를 못 찾았다</td></tr>
-<tr><td>이탈</td><td>몇 장만 길에서 벗어난다</td><td>그 사진에서 찾은 점이 적었다</td></tr>
-</table></div>
-<div class="todo"><b>예제 3 자리.</b> 길이 끊긴 결과. 무늬 없는 흰 벽 앞을 빠르게 걸으면 나오기 쉽다.</div>
+<p>먼저 길을 보세요. 어디로 걸었는지는 걸은 사람이 가장 잘 압니다. 게다가 폰의 자리가 틀리면 그 사진으로 만든 벽도 틀린 곳에 놓입니다.</p>
+<p>이웃한 사진끼리 멀리 떨어져 있으면 길이 끊긴 것입니다. 자리 계산이 틀렸을 때 이렇게 됩니다. 길 중간이 비어 있다면 그 사이 사진이 자리를 못 찾은 것입니다. 몇 장만 길에서 벗어나 있을 때는 그 사진에서 찾은 점이 적었다고 보면 됩니다.</p>
+<div class="todo"><b>예제 3 자리.</b> 길이 끊긴 결과. 무늬 없는 흰 벽 앞을 빠르게 걸을 때 나오기 쉬운 모습.</div>
 
 <div class="sum"><b class="t">핵심 정리</b><ul>
-<li>길은 위와 옆, 두 그림에서 모두 확인한다.</li>
-<li>여러 번 끊기면 멈춘다. 끝의 몇 장만 벗어나면 진행한다.</li>
+<li>길은 위와 옆, 두 그림에서 모두 확인</li>
+<li>길이 여러 번 끊겼으면 학습 보류, 끝의 몇 장만 벗어났으면 그대로 진행</li>
 </ul></div></section>
 
-<section id="c4"><h2><span class="no">4장</span>벽 판독</h2>
+<section id="c4"><h2><span class="no">4장</span>벽이 두꺼워 보일 때</h2>
 <div class="goal"><b>학습 목표</b><ul>
-<li>벽이 두껍게 보이는 원인을 가려낼 수 있다.</li>
+<li>벽이 두껍게 보이는 원인 가려내기</li>
 </ul></div>
-<p>곧게 선 벽을 위에서 보면 가는 선이 된다. 두꺼운 띠로 보인다고 모두 잘못된 것은 아니다.</p>
+<p>곧게 선 벽을 위에서 보면 가는 선이 됩니다. 그렇다고 두꺼운 띠로 보이는 벽이 모두 잘못된 것은 아닙니다.</p>
 <div class="scroll"><table><caption>표 4-1. 벽이 두껍게 보이는 원인</caption>
 <tr><th>원인</th><th>확인하는 법</th><th>문제인가</th></tr>
-<tr><td>높이마다 튀어나온 정도가 다른 점이 겹쳤다</td><td>옆 그림의 같은 가로 자리가 높이 솟아 있다</td><td>아니다</td></tr>
-<tr><td>멀어서 거리 오차가 크다</td><td>빨간 길에서 멀다</td><td>배경이면 괜찮다</td></tr>
-<tr><td>자리 계산이 틀렸다</td><td>길이 끊겼거나, 같은 벽이 두 겹이다</td><td>그렇다</td></tr>
+<tr><td>높이마다 튀어나온 정도가 달라 점이 겹쳐 보임</td><td>옆 그림의 같은 가로 자리가 높이 솟은 모양</td><td>문제 아님</td></tr>
+<tr><td>먼 거리 때문에 커진 오차</td><td>빨간 길에서 먼 위치</td><td>배경이면 괜찮음</td></tr>
+<tr><td>틀린 자리 계산</td><td>끊긴 길, 또는 두 겹으로 나온 같은 벽</td><td>문제</td></tr>
 </table></div>
-<div class="todo"><b>예제 4 자리.</b> 높은 구조물이 있는 곳. 두꺼운 띠와 원본 사진을 나란히 놓는다.</div>
-<p>점은 무늬가 뚜렷한 곳에만 생긴다. 벽이 띄엄띄엄 보여도 남은 조각이 한 줄 위에 놓여 있으면 괜찮다. 점의 모양만으로 물건의 이름을 정하지 말고, 점을 원본 사진에 겹쳐 확인한다.</p>
+<div class="todo"><b>예제 4 자리.</b> 높은 구조물이 있는 곳. 두꺼운 띠와 원본 사진을 나란히 비교.</div>
+<p>점은 무늬가 뚜렷한 곳에만 생깁니다. 그러니 벽이 띄엄띄엄 보여도 남은 조각이 한 줄 위에 놓여 있으면 괜찮습니다. 점 모양만 보고 무슨 물건인지 단정하지 말고, 점을 원본 사진에 겹쳐 보세요.</p>
 
 <div class="sum"><b class="t">핵심 정리</b><ul>
-<li>두꺼운 띠를 보면 옆 그림의 높이부터 확인한다.</li>
-<li>빈 곳보다 두 겹으로 어긋난 벽이 더 나쁘다.</li>
+<li>두꺼운 띠가 보이면 옆 그림의 높이부터 확인</li>
+<li>빈 곳보다 더 나쁜 것은 두 겹으로 어긋난 벽</li>
 </ul></div></section>
 
-<section id="c5"><h2><span class="no">5장</span>숫자 판독</h2>
+<section id="c5"><h2><span class="no">5장</span>점검 숫자는 마지막에 보기</h2>
 <div class="goal"><b>학습 목표</b><ul>
-<li>점검 숫자 네 가지의 뜻을 안다.</li>
-<li>숫자를 마지막에 보는 까닭을 설명할 수 있다.</li>
+<li>점검 숫자 네 가지의 뜻</li>
+<li>숫자를 마지막에 보는 이유</li>
 </ul></div>
 <div class="scroll"><table><caption>표 5-1. 점검 숫자의 뜻</caption>
 <tr><th>숫자</th><th>뜻</th><th>나쁠 때 고칠 것</th></tr>
-<tr><td>맞은 사진</td><td>자리를 찾은 사진 수. 많을수록 좋다</td><td>더 천천히, 더 겹치게</td></tr>
-<tr><td>한 장에 점</td><td>찾은 점의 수를 사진 수로 나눈 값. 많을수록 좋다</td><td>더 밝게, 무늬 있는 곳을</td></tr>
-<tr><td>어긋남</td><td>계산한 점을 사진에 다시 찍었을 때 빗나간 거리(픽셀). 작을수록 좋다</td><td>덜 흔들고, 사람이 없을 때</td></tr>
-<tr><td>각도 차이</td><td>한 점을 본 시선들이 벌어진 정도. 클수록 좋다</td><td>카메라가 옆을 보게 들고 걷기</td></tr>
+<tr><td>맞은 사진</td><td>자리를 찾은 사진 수. 많을수록 좋음</td><td>더 천천히, 더 겹치게</td></tr>
+<tr><td>한 장에 점</td><td>찾은 점의 수를 사진 수로 나눈 값. 많을수록 좋음</td><td>더 밝게, 무늬 있는 곳을</td></tr>
+<tr><td>어긋남</td><td>계산한 점을 사진 위에 다시 표시했을 때 빗나간 거리(픽셀). 작을수록 좋음</td><td>덜 흔들고, 사람이 없을 때</td></tr>
+<tr><td>각도 차이</td><td>한 점을 본 시선들이 벌어진 정도. 클수록 좋음</td><td>카메라가 옆을 보게 들고 걷기</td></tr>
 </table></div>
-<p>닮은 문이나 기둥이 되풀이되면 서로 다른 곳을 같은 곳으로 착각한다. 이때 네 숫자는 좋게 나오기도 한다. 그래서 숫자보다 길을 먼저 본다.</p>
-<div class="todo"><b>예제 5 자리.</b> 닮은 문이나 기둥이 되풀이되는 곳. 숫자는 좋은데 길이 엇갈린 결과를 노린다.</div>
+<p>닮은 문이나 기둥이 되풀이되는 곳에서는 프로그램이 서로 다른 곳을 같은 곳으로 착각합니다. 그러고도 네 숫자는 좋게 나올 때가 있어서, 숫자보다 길을 먼저 보는 것입니다.</p>
+<div class="todo"><b>예제 5 자리.</b> 닮은 문이나 기둥이 되풀이되는 곳. 숫자는 좋은데 길이 엇갈린 결과.</div>
 
 <div class="sum"><b class="t">핵심 정리</b><ul>
-<li>숫자는 틀린 계산에서도 좋게 나올 수 있다.</li>
-<li>숫자는 다음 촬영에서 고칠 점을 찾는 데 쓴다.</li>
+<li>숫자가 좋아도 길이 엇갈렸으면 믿지 않기</li>
+<li>숫자의 쓸모는 다음 촬영에서 고칠 점 찾기</li>
 </ul></div></section>
 
-<section id="c6"><h2><span class="no">6장</span>나눠 찍은 영상과 빈 앞쪽</h2>
+<section id="c6"><h2><span class="no">6장</span>영상을 나눠 찍었을 때, 앞쪽이 비었을 때</h2>
 <div class="goal"><b>학습 목표</b><ul>
-<li>두 영상을 이은 자리를 확인할 수 있다.</li>
-<li>걷는 방향의 앞쪽이 비는 까닭을 설명할 수 있다.</li>
+<li>두 영상을 이은 자리 확인하기</li>
+<li>걷는 방향의 앞쪽이 비는 까닭</li>
 </ul></div>
 
 <h3><span class="no">6.1</span>두 영상을 하나로 잇기</h3>
-<p>사진이 모두 이어졌다는 숫자만으로는 바르게 이어졌는지 알 수 없다. 이음매에서 길이 꺾이거나, 뒤 영상이 앞 영상의 끝보다 뒤에서 시작하면 잘못 이어진 것이다.</p>
-<p>움직이는 차와 사람은 기준으로 쓰지 않는다. 서 있는 물건으로 자리를 맞추고, 멀리 있는 물건으로 방향을 맞춘다. 나눠 찍을 때는 앞 영상의 마지막 장면이 몇 초 겹치게 다시 시작한다.</p>
+<p>숫자로는 사진이 모두 이어졌다고 나와도, 바르게 이어졌는지는 알 수 없습니다. 이음매를 직접 봐야 합니다. 거기서 길이 꺾이거나, 뒤 영상이 앞 영상의 끝보다 뒤에서 시작하면 잘못 이어진 것입니다.</p>
+<p>두 영상의 자리는 서 있는 물건에, 방향은 멀리 있는 물건에 맞춥니다. 차와 사람은 움직이니 기준으로 쓰지 않습니다. 나눠 찍을 때는 앞 영상의 마지막 장면이 몇 초 겹치게 다시 시작하세요.</p>
 <div class="todo"><b>예제 6 자리.</b> 한 길을 둘로 나눠 찍은 영상. 겹치게 시작한 것과 겹치지 않은 것을 하나씩.</div>
 
-<h3><span class="no">6.2</span>앞쪽이 빈다</h3>
-<p>카메라가 옆을 보고 있으면 물건은 옆에만 생긴다. 3D 안에서 걸어가는 방향을 보면 까맣거나 뿌옇다.</p>
+<h3><span class="no">6.2</span>앞쪽이 비는 까닭</h3>
+<p>카메라가 옆을 보고 있으면 물건도 옆에만 생겨서, 3D 안에서 걸어가는 방향을 보면 까맣거나 뿌옇습니다.</p>
 
 <div class="sum"><b class="t">핵심 정리</b><ul>
-<li>이음매는 길 모양으로 확인한다.</li>
-<li>찍지 않은 방향은 3D에서도 빈다.</li>
+<li>이음매는 길 모양으로 확인</li>
+<li>찍지 않은 방향은 3D에서도 빈 곳</li>
 </ul></div></section>
 
-<section id="c7"><h2><span class="no">7장</span>판정과 재촬영</h2>
+<section id="c7"><h2><span class="no">7장</span>학습할까, 다시 찍을까</h2>
 <div class="goal"><b>학습 목표</b><ul>
-<li>길, 벽, 숫자 순서로 판정할 수 있다.</li>
+<li>점검 그림을 보고 학습할지 다시 찍을지 정하기</li>
 </ul></div>
-<div class="scroll"><table><caption>표 7-1. 판정 기준</caption>
+<div class="scroll"><table><caption>표 7-1. 학습할지 다시 찍을지 정하는 기준</caption>
 <tr><th>순서</th><th>보이는 것</th><th>판정</th></tr>
-<tr><td>1. 길</td><td>여러 번 끊기거나 엇갈린다</td><td>멈춘다</td></tr>
-<tr><td></td><td>끝의 몇 장만 벗어난다</td><td>학습하고 끝부분은 덜 믿는다</td></tr>
-<tr><td></td><td>사진이 많이 빠졌다</td><td>학습하고 빠진 곳은 다시 찍는다</td></tr>
-<tr><td>2. 벽</td><td>가까운 벽이 가늘다</td><td>학습한다</td></tr>
-<tr><td></td><td>멀거나 높은 건물이 두껍다</td><td>학습한다</td></tr>
-<tr><td></td><td>가까운 벽이 두껍거나 두 겹이다</td><td>다시 찍는다</td></tr>
-<tr><td>3. 숫자</td><td>표 5-1에서 나쁜 항목</td><td>다음 촬영에서 고친다</td></tr>
+<tr><td>1. 길</td><td>여러 번 끊기거나 엇갈린 길</td><td>학습하지 않고 자리 계산을 다시 하거나 다시 촬영</td></tr>
+<tr><td></td><td>끝의 몇 장만 벗어난 길</td><td>학습하되 끝부분은 덜 믿기</td></tr>
+<tr><td></td><td>사진이 많이 빠진 길</td><td>학습하고 빠진 곳은 다시 찍기</td></tr>
+<tr><td>2. 벽</td><td>가늘게 나온 가까운 벽</td><td>학습</td></tr>
+<tr><td></td><td>멀거나 높은 건물이 두껍게 나옴</td><td>학습</td></tr>
+<tr><td></td><td>두껍거나 두 겹인 가까운 벽</td><td>다시 찍기</td></tr>
+<tr><td>3. 숫자</td><td>표 5-1에서 나쁜 항목</td><td>다음 촬영에서 고치기</td></tr>
 </table></div>
 
 <div class="sum"><b class="t">핵심 정리</b><ul>
-<li>길, 벽, 숫자 순서로 본다.</li>
-<li>길이 틀렸으면 벽과 숫자는 볼 필요가 없다.</li>
+<li>보는 순서는 길, 벽, 숫자</li>
+<li>길이 틀렸으면 벽과 숫자는 볼 필요 없음</li>
 </ul></div></section>
+
+<section id="made"><h2>예제 영상을 만든 이야기</h2>
+<p>예제로 쓸 영상을 직접 찍으면 집이나 동네가 드러납니다. 그래서 가짜 전시실을 코드로 짓고, 그 안에서 카메라를 움직여 찍었습니다.</p>
+<div class="two"><figure><video controls muted playsinline preload="metadata" src="make/walk.mp4" style="width:100%"></video><figcaption>옆으로 걸으며 찍은 영상, 8초</figcaption></figure><figure><video controls muted playsinline preload="metadata" src="make/turn.mp4" style="width:100%"></video><figcaption>제자리에서 돌며 찍은 영상, 8초</figcaption></figure></div>
+<p>벽은 벽돌, 바닥은 나무이고 그 앞에 그림, 나무 상자, 기둥, 공을 놓았습니다. 사진에 무늬가 없으면 자리를 계산할 수 없어서 벽돌과 널빤지 무늬까지 코드로 그렸습니다. 조명은 따로 손대지 않고 그리는 도구인 <a href="https://github.com/codepawl/crucible">crucible</a>의 기본값을 썼습니다.</p>
+<p>걷는 영상은 1.4m 높이에서 8초 동안 옆으로 8m를 갑니다. 몸이 위아래로 1.2cm쯤 흔들리게 했는데, 사인파 하나라서 진짜 걸음과는 거리가 멉니다. 도는 영상은 아예 흔들리지 않습니다.</p>
+<p>폰으로 찍은 영상보다 훨씬 쉬운 조건입니다. 카메라가 움직여도 화면이 번지지 않고, 손떨림이나 렌즈 왜곡, 지나가는 사람도 없습니다. 그러니 이 영상으로 잘 나왔다고 폰 영상도 잘 나올 거라 믿으면 안 됩니다.</p>
+<p>대신 카메라가 실제로 어디 있었는지를 알고 있어서, 계산한 자리를 여기에 맞춰 보면 얼마나 틀렸는지 잴 수 있습니다. 영상을 다시 만드는 법은 <a href="https://github.com/wantaekchoi/3d-scan-textbook/tree/main/make">저장소의 make 폴더</a>에 있습니다.</p>
+</section>
 
 </main>
 <script>
@@ -185,7 +190,7 @@ function A(){const v=+$('mv').value,n=walk?-v*1.8:-v*1.6,f=walk?-v*.6:-v*1.6;$('
 const x=180+(walk?v*.6:0),th=walk?0:Math.atan(v*1.6/180)*180/Math.PI,an=walk?Math.round(Math.atan(Math.abs(v)*.6/60)*180/Math.PI):0;
 const ph=(x,t,o)=>`<g transform="translate(${x} 205) rotate(${t})" opacity="${o}"><path d="M0 0L-230 -230H230Z" fill="#1f4e8c" fill-opacity=".1"/><rect x="-13" y="-4" width="26" height="8" rx="2" fill="#1c2430"/></g>`,ln=(x,y,c)=>`<line x1="${x}" y1="205" x2="180" y2="${y}" stroke="${c}" stroke-width="2" stroke-dasharray="5 4"/>`;
 $('top').innerHTML=(v?ph(180,0,.35):'')+ph(x,th,1)+ln(180,145,'#c8281f')+ln(x,145,'#c8281f')+`<rect x="150" y="21" width="60" height="8" fill="#9db7c4" stroke="#5b645f" stroke-width="2"/><rect x="170" y="135" width="20" height="20" fill="#1d2320"/><g font-size="14" fill="#1c2430"><text x="218" y="31">창문</text><text x="198" y="150">의자</text><text x="180" y="226" text-anchor="middle">폰</text></g>`;
-$('mvt').textContent=v==0?'막대를 좌우로 밀면 화면과 위에서 본 모습이 함께 움직인다.':walk?`화면에서 의자는 ${Math.abs(Math.round(n))}만큼, 창문은 ${Math.abs(Math.round(f))}만큼 밀렸다. 의자를 본 두 시선이 ${an}도 벌어져서 거리를 잴 수 있다.`:`화면에서 의자도 창문도 ${Math.abs(Math.round(n))}만큼 밀렸다. 폰의 자리가 그대로라 두 시선이 겹친다. 거리를 잴 수 없다.`;
+$('mvt').textContent=v==0?'막대를 좌우로 밀면 화면과 위에서 본 모습이 함께 움직입니다.':walk?`화면에서 의자는 ${Math.abs(Math.round(n))}만큼, 창문은 ${Math.abs(Math.round(f))}만큼 밀렸습니다. 의자를 본 두 시선이 ${an}도 벌어져서 거리를 잴 수 있습니다.`:`화면에서 의자도 창문도 ${Math.abs(Math.round(n))}만큼 밀렸습니다. 폰의 자리가 그대로라 두 시선이 겹치고, 그래서 거리를 잴 수 없습니다.`;
 $('walk').setAttribute('aria-pressed',walk);$('turn').setAttribute('aria-pressed',!walk)}
 $('mv').oninput=A;$('walk').onclick=()=>{walk=true;if($('mv').value==0)$('mv').value=30;A()};$('turn').onclick=()=>{walk=false;if($('mv').value==0)$('mv').value=30;A()};A();
 function B(){const a=+$('an').value,r=Math.PI/180,h=a/2*r,e=.6*r,D=170,Y=280,b=D*Math.tan(h),cx=180;
@@ -193,6 +198,6 @@ const hit=(l,m)=>{const t=2*b/(Math.tan(l)+Math.tan(m));return[cx-b+t*Math.tan(l
 const P=[hit(h-e,h-e),hit(h+e,h-e),hit(h+e,h+e),hit(h-e,h+e)].map(p=>p.map(x=>x.toFixed(1)).join()).join(' ');
 const ph=x=>`<rect x="${x-5}" y="${Y}" width="10" height="18" rx="2" fill="#1d2320"/>`,ray=s=>`<line x1="${cx+s*b}" y1="${Y}" x2="${cx}" y2="${Y-D}" stroke="#5b645f" stroke-dasharray="4 4"/>`;
 $('rays').innerHTML=ray(-1)+ray(1)+`<polygon points="${P}" fill="#d3241c" fill-opacity=".75"/>`+ph(cx-b)+ph(cx+b);
-$('anv').textContent=a+'도';$('ant').textContent=`${a<8?'앞뒤로 길쭉하다. 벽이 두껍게 퍼진다.':a<16?'꽤 줄었다. 벽 모양이 잡힌다.':'짧고 통통하다. 벽이 가는 선이 된다.'}`}
+$('anv').textContent=a+'도';$('ant').textContent=`${a<8?'앞뒤로 길쭉해서 벽이 두껍게 퍼집니다.':a<16?'꽤 줄어서 벽 모양이 잡힙니다.':'짧고 통통합니다. 벽이 가는 선이 됩니다.'}`}
 $('an').oninput=B;B();
 </script></body></html>
