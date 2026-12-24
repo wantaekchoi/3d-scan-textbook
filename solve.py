@@ -1,12 +1,13 @@
-# 영상에서 사진을 뽑아 카메라 위치를 계산하고 결과를 그림으로 그립니다.
+# 영상에서 뽑은 사진이나 직접 찍은 사진으로 카메라 위치를 계산하고 결과를 그림으로 그립니다.
 #   python solve.py walk.mp4                 결과: walk 폴더와 walk/check.png
 #   python solve.py a.mp4 b.mp4 --out trail  영상 여러 개를 찍은 순서대로 이을 때
+#   python solve.py photos --out room        photos 폴더에 있는 사진(jpg, png)으로 계산할 때
 #   python solve.py walk.mp4 --focal 0.73    초점거리를 알고 있을 때(사진의 긴 변 길이로 나눈 값)
 #   python solve.py walk.mp4 --near 20       앞뒤 20장끼리만 비교할 때(똑같은 문이나 기둥이 반복되는 곳)
 import argparse, shutil, subprocess, sys
 from pathlib import Path
 import numpy as np, pycolmap
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageOps
 
 
 def angle(centers, p):
@@ -56,24 +57,34 @@ def draw(images, points, colors, path):
 
 def main():
     a = argparse.ArgumentParser()
-    a.add_argument("video", type=Path, nargs="+")
+    a.add_argument("source", type=Path, nargs="+", help="영상 파일이나 사진 폴더")
     a.add_argument("--fps", type=float, default=5, help="1초에 뽑을 사진 수")
     a.add_argument("--focal", type=float, help="초점거리 / 사진의 긴 변")
     a.add_argument("--near", type=int, help="앞뒤 몇 장까지 비교할지")
     a.add_argument("--out", type=Path, help="결과 폴더")
     a = a.parse_args()
-    missing = [str(v) for v in a.video if not v.is_file()]
+    missing = [str(v) for v in a.source if not v.exists()]
     if missing:
-        sys.exit("영상 파일을 찾을 수 없습니다: " + ", ".join(missing))
-    out = a.out or Path(a.video[0].stem)
+        sys.exit("파일이나 폴더를 찾을 수 없습니다: " + ", ".join(missing))
+    out = a.out or Path(a.source[0].stem + ("-3d" if a.source[0].is_dir() else ""))
     if out.exists():
         sys.exit(f"{out} 폴더가 이미 있습니다. 지우거나 --out 으로 다른 이름을 주세요.")
+    photos = {v: sorted(f for f in v.iterdir() if f.suffix.lower() in (".jpg", ".jpeg", ".png")) for v in a.source if v.is_dir()}
+    empty = [str(v) for v, files in photos.items() if not files]
+    if empty:
+        sys.exit("폴더에 jpg나 png 사진이 없습니다: " + ", ".join(empty))
     images = out / "images"
     images.mkdir(parents=True)
-    for video in a.video:
+    for source in a.source:
         first = len(list(images.iterdir())) + 1
-        subprocess.run(["ffmpeg", "-v", "error", "-i", str(video), "-vf", f"fps={a.fps}", "-q:v", "2", "-start_number", str(first), str(images / "%04d.jpg")], check=True)
+        for n, f in enumerate(photos.get(source, []), first):
+            ImageOps.exif_transpose(Image.open(f)).convert("RGB").save(images / f"{n:04d}.jpg", quality=95)
+        if source not in photos:
+            subprocess.run(["ffmpeg", "-v", "error", "-i", str(source), "-vf", f"fps={a.fps}", "-q:v", "2", "-start_number", str(first), str(images / "%04d.jpg")], check=True)
     names = sorted(images.iterdir())
+    if len({Image.open(f).size for f in names}) > 1:
+        shutil.rmtree(out)
+        sys.exit("사진의 크기나 방향이 서로 다릅니다. 같은 카메라로 같은 방향으로 찍은 것만 넣어 주세요.")
     reader = pycolmap.ImageReaderOptions()
     options = pycolmap.IncrementalPipelineOptions()
     if a.focal:
