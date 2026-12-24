@@ -1,6 +1,6 @@
 // 가상 전시실을 만들고 카메라를 움직여 영상으로 뽑는다. 실제 장소·사람·상표가 없다. 질감도 여기서 그린다.
 //   cd make && npm i && node render.mjs walk|turn <출력 폴더> [장면 수]
-//   node render.mjs <카메라.json> <출력 폴더>   [{eye, target}, ...] 자리마다 그림 한 장. 만든 3D 와 비교할 때 쓴다
+//   node render.mjs <카메라.json> <출력 폴더>   [{eye, target, fov?}, ...] 자리마다 그림 한 장. 만든 3D 와 비교할 때 쓴다
 // 결과: <출력 폴더>/<이름>.mp4 와 진짜 카메라 자리 <이름>-정답.json
 import { createServer } from 'node:http';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
@@ -43,7 +43,7 @@ for (const [x, z, h, a] of [[-4.6, -3.4, .9, .3], [-3, -2.7, .6, -.5], [-.9, -3.
 for (const x of [-2, 2.2]) add(C, [x, 1, -4.1], [.35, 2, .35], paint());
 for (const [x, z] of [[-3, -2.7], [1.2, -2.8]]) add(S, [x, x < 0 ? .85 : .95, z], [.25, .25, .25], paint());
 const canvas = document.querySelector('canvas'), r = new CrucibleRenderer(canvas, parts, { samples: 4, memoryBudgetMiB: 512, background: [.8, .84, .88] });
-window.shot = c => { r.render({ ...c, up: [0, 1, 0], fov: 37.8 }); return canvas.toDataURL('image/jpeg', .95); };
+window.shot = c => { r.render({ ...c, up: [0, 1, 0], fov: c.fov ?? 37.8 }); return canvas.toDataURL('image/jpeg', .95); };
 </script>`;
 
 const server = createServer(async (q, s) => {
