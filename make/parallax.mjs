@@ -1,21 +1,21 @@
-// 그림 1-1. 3D 장면 하나를 카메라 화면과 바깥에서 본 모습 두 곳에 그립니다. 만들기: npm run parallax
+// 그림 1-1. 3D 장면 하나를 카메라 화면과 뒤에서 내려다본 모습 두 곳에 그립니다. 만들기: npm run parallax
 import * as THREE from 'three';
 
-const $ = i => document.getElementById(i), W = 720, H = 460, RAD = Math.PI / 180, EYE = 1.15, WALK = 1, TURN = 15, FOV = 2 * Math.atan(H / W / 2 / .73) / RAD; // 초점거리 0.73, 폰의 1배 렌즈와 비슷합니다
-const V = (x, y, z) => new THREE.Vector3(x, y, z), START = V(0, EYE, 0), CHAIR = V(.1, .75, -2.8), TREE = V(1.5, 2.5, -7);
-const MOON = V(-Math.sin(20 * RAD), Math.tan(12 * RAD), -Math.cos(20 * RAD)).normalize(); // 달은 방향만 있습니다. 1m 걸을 때 바뀌는 각도가 0.0000002도도 안 됩니다
+const $ = i => document.getElementById(i), W = 720, H = 460, BH = 640, RAD = Math.PI / 180, EYE = 1.15, WALK = 1, TURN = 8, FOV = 2 * Math.atan(H / W / 2 / .73) / RAD; // 초점거리 0.73, 폰의 1배 렌즈와 비슷합니다
+const V = (x, y, z) => new THREE.Vector3(x, y, z), START = V(-.5, EYE, 0), CHAIR = V(-.9, .75, -2.8), TREE = V(.3, 2.5, -7);
+const MOON = V(Math.sin(25 * RAD), Math.tan(12 * RAD), -Math.cos(25 * RAD)).normalize(); // 달은 방향만 있습니다. 1m 걸을 때 바뀌는 각도가 0.0000002도도 안 됩니다
 
-const scene = new THREE.Scene(); scene.background = new THREE.Color('#8fa3c4');
+const scene = new THREE.Scene(), sky = new THREE.Color('#8fa3c4');
 const haze = new THREE.Fog('#8fa3c4', 12, 60);
 scene.add(new THREE.HemisphereLight('#c9d6f2', '#77806f', 1.6));
-const sun = new THREE.DirectionalLight('#fff1d6', 2.4); sun.position.set(-5, 9, 3); sun.target.position.set(0, 0, -4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9 }); sun.shadow.normalBias = .02; scene.add(sun, sun.target);
+const sun = new THREE.DirectionalLight('#fff1d6', 2.4); sun.position.set(-3, 14, 1); sun.target.position.set(0, 0, -4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9 }); sun.shadow.normalBias = .02; scene.add(sun, sun.target);
 const mat = (color, o) => new THREE.MeshStandardMaterial({ color, roughness: .9, ...o });
 const add = (geo, m, p, to = scene) => { const o = new THREE.Mesh(geo, m); o.position.set(...p); o.castShadow = o.receiveShadow = true; to.add(o); return o; };
 
 // 바닥: 1m 타일. 걸을 때 바닥도 함께 움직이는 것이 보입니다
 const tile = document.createElement('canvas'); tile.width = tile.height = 128; const g = tile.getContext('2d'); g.fillStyle = '#b9c2b0'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#afb9a6'; g.fillRect(0, 0, 64, 64); g.fillRect(64, 64, 64, 64);
 const map = new THREE.CanvasTexture(tile); map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(100, 100); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
-add(new THREE.PlaneGeometry(200, 200), mat('#fff', { map }), [0, 0, 0]).rotation.x = -Math.PI / 2;
+const ground = add(new THREE.PlaneGeometry(200, 200), mat('#fff', { map }), [0, 0, 0]); ground.rotation.x = -Math.PI / 2;
 
 const chair = new THREE.Group(), wood = mat('#8a4b2a'); chair.position.set(CHAIR.x, 0, CHAIR.z); chair.rotation.y = 30 * RAD; scene.add(chair);
 const box = (w, h, d, ...p) => add(new THREE.BoxGeometry(w, h, d), wood, p, chair);
@@ -24,38 +24,52 @@ add(new THREE.CylinderGeometry(.1, .15, 1.9, 12), mat('#6d4a30'), [TREE.x, .95, 
 for (const [x, y, z, r] of [[0, 2.5, 0, .95], [.55, 2.2, .2, .6], [-.55, 2.25, .1, .62], [.1, 3.1, -.1, .6]]) add(new THREE.IcosahedronGeometry(r, 2), mat('#4f7d4c', { flatShading: true }), [TREE.x + x, y, TREE.z + z]);
 const moon = new THREE.Mesh(new THREE.CircleGeometry(16, 48), new THREE.MeshBasicMaterial({ color: '#fff6d0', fog: false })); scene.add(moon);
 
-const eye = new THREE.PerspectiveCamera(FOV, W / H, .05, 900), side = new THREE.OrthographicCamera(-4.9, 4.9, 4.9 * H / W, -4.9 * H / W, .1, 80); // 나란히 보내는 투영이라 평행한 선이 평행하게 보입니다
-side.position.set(12, 14, 4.5); side.lookAt(.2, .9, -3.4); side.updateMatrixWorld();
+const eye = new THREE.PerspectiveCamera(FOV, W / H, .05, 900), back = new THREE.OrthographicCamera(-4.7, 4.7, 4.7 * BH / W, -4.7 * BH / W, .1, 80); // 나란히 보내는 투영이라 평행한 선이 평행하게 보입니다
+back.position.set(.2, 10.5, 8); back.lookAt(.2, .75, -4.2); back.updateMatrixWorld(); // 카메라 뒤에서 봐야 두 그림의 왼쪽과 오른쪽이 같습니다
 const outer = new THREE.Group(); scene.add(outer);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); renderer.setSize(W, H, false); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
-const draw = (cam, id) => { renderer.render(scene, cam); $(id).getContext('2d').drawImage(renderer.domElement, 0, 0, W, H); };
-const at = (p, cam) => { const q = p.clone().project(cam); return [(q.x + 1) * W / 2, (1 - q.y) * H / 2]; };
-const text = ([x, y], s, anchor = 'middle') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}">${s}</text>`;
-const line = (a, b, color, faint, dash) => { const [p, q] = [at(a, side), at(b, side)]; return `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${color}" stroke-width="4" stroke-dasharray="${dash}" opacity="${faint ? .5 : 1}"/>`; };
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); renderer.setSize(W, BH, false); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+const render = cam => { const h = cam === eye ? H : BH; renderer.setViewport(0, 0, W, h); renderer.render(scene, cam); return [renderer.domElement, 0, BH - h, W, h, 0, 0, W, h]; };
+const at = (p, cam) => { const q = p.clone().project(cam); return [(q.x + 1) * W / 2, (1 - q.y) * (cam === eye ? H : BH) / 2]; };
+const RED = '#c8281f', GREEN = '#22642a', BLUE = '#1f4e8c';
+const text = (x, y, s, color, anchor = 'middle') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}" fill="${color}">${s}</text>`;
+const line = (a, b, color, faint) => { const [p, q] = [at(a, back), at(b, back)]; return `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${color}" stroke-width="4" ${faint ? 'stroke-dasharray="4 8"' : ''}/>`; };
+const arrow = (x, to, y, color) => { const d = Math.sign(to - x) * 14, path = `M${x} ${y}H${to}m${-d} -10l${d} 10l${-d} 10`; return `<path d="${path}" fill="none" stroke="#fff" stroke-width="11"/><path d="${path}" fill="none" stroke="${color}" stroke-width="6"/>`; };
 
-const dark = mat('#1c2430'), pale = mat('#8b919b'), edge = new THREE.LineBasicMaterial({ color: '#1f4e8c' });
-function body(p, turn, faint) { // 바깥에서 본 카메라와 화각
-  const c = new THREE.Group(), m = faint ? pale : dark; c.position.copy(p); c.rotation.y = -turn; add(new THREE.BoxGeometry(.34, .2, .1), m, [0, 0, 0], c); add(new THREE.CylinderGeometry(.06, .06, .08, 16), m, [0, 0, -.08], c).rotation.x = Math.PI / 2; add(new THREE.CylinderGeometry(.015, .015, EYE, 8), m, [0, -EYE / 2, 0], c);
-  if (!faint) { const d = 1.1, y = d * Math.tan(FOV / 2 * RAD), x = y * W / H, k = [[-x, y], [x, y], [x, -y], [-x, -y]].map(([a, b]) => V(a, b, -d)), pts = k.flatMap((q, i) => [V(0, 0, 0), q, q, k[(i + 1) % 4]]); c.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), edge)); }
-  outer.add(c);
+const dark = mat('#1c2430'), pale = mat('#8b919b');
+function body(p, turn, m) {
+  const c = new THREE.Group(); c.position.copy(p); c.rotation.y = -turn; add(new THREE.BoxGeometry(.4, .26, .12), m, [0, 0, 0], c); add(new THREE.CylinderGeometry(.08, .08, .14, 16), m, [0, 0, -.12], c).rotation.x = Math.PI / 2; add(new THREE.CylinderGeometry(.02, .02, EYE, 8), m, [0, -EYE / 2, 0], c); c.traverse(o => { o.castShadow = false; }); outer.add(c);
 }
-const azimuth = (p, from) => Math.atan2(p.x - from.x, from.z - p.z) / RAD, deg = v => Math.round(Math.abs(v));
+const look = (p, turn) => { eye.position.copy(p); eye.rotation.set(0, -turn, 0); eye.updateMatrixWorld(); moon.position.copy(p).addScaledVector(MOON, 400); moon.lookAt(p); return [CHAIR, TREE, moon.position].map(q => at(q, eye)); };
 
+const ghost = document.createElement('canvas'); ghost.width = W; ghost.height = H; // 처음 모습
 let walk = true;
 function show() {
-  const v = +$('mv').value / 50, moved = v !== 0, now = START.clone(), turn = walk ? 0 : v * TURN * RAD; if (walk) now.x += v * WALK;
-  eye.position.copy(now); eye.rotation.set(0, -turn, 0); eye.updateMatrixWorld(); moon.position.copy(now).addScaledVector(MOON, 400); moon.lookAt(now);
-  outer.visible = false; moon.visible = true; scene.fog = haze; draw(eye, 'eye');
+  const v = +$('mv').value / 50, moved = v > 0, now = START.clone(), turn = walk ? 0 : v * TURN * RAD; if (walk) now.x += v * WALK;
+  outer.visible = false; moon.visible = true;
+  const from = look(START, 0); scene.background = null; ground.visible = false; const g = ghost.getContext('2d'); g.clearRect(0, 0, W, H); g.drawImage(...render(eye));
+  const to = look(now, turn); scene.background = sky; scene.fog = haze; ground.visible = true; const c = $('eye').getContext('2d'); c.drawImage(...render(eye));
+  if (moved) { c.globalAlpha = .35; c.drawImage(ghost, 0, 0); c.globalAlpha = 1; }
+  const names = ['의자', '나무', '달'], colors = [RED, GREEN, BLUE], rows = [300, 150, 100], still = i => walk && i === 2;
+  $('eyeT').innerHTML = names.map((n, i) => (moved && !still(i) ? arrow(from[i][0], to[i][0], rows[i], colors[i]) : '') + text((from[i][0] + to[i][0]) / 2, rows[i] + (i === 2 ? 62 : -22), moved && still(i) ? n + ' 그대로' : n, colors[i])).join('');
+
   for (const c of [...outer.children]) { c.traverse(o => o.geometry?.dispose()); outer.remove(c); }
-  if (moved && walk) body(START, 0, true); body(now, turn, false); outer.visible = true; moon.visible = false; scene.fog = null; draw(side, 'side');
-  const far = p => p.clone().addScaledVector(MOON, 4.2), both = moved && walk, foot = p => at(V(p.x, 0, p.z), side), left = v < 0 ? now : START, right = v < 0 ? START : now;
-  $('sideT').innerHTML = (both ? line(START, CHAIR, '#c8281f', true, '10 8') + line(START, far(START), '#1f4e8c', true, '4 8') : '') + line(now, CHAIR, '#c8281f', false, '10 8') + line(now, far(now), '#1f4e8c', false, '4 8');
-  const d = { chair: azimuth(CHAIR, now) - azimuth(CHAIR, START), tree: azimuth(TREE, now) - azimuth(TREE, START) }, name = (p, s, dx, dy, a) => { const [x, y] = at(p, side); return text([x + dx, y + dy], s, a); };
-  $('sideT').innerHTML += name(V(TREE.x, 0, TREE.z), '나무', 0, 34) + name(CHAIR, both ? `의자 (두 선 사이 ${deg(d.chair)}도)` : '의자', 34, 6, 'start') + name(far(left), '달 방향', 0, -12)
-    + (both ? name(V(left.x, 0, 0), left === now ? '지금 위치' : '처음 위치', 10, 30, 'end') + name(V(right.x, 0, 0), right === now ? '지금 위치' : '처음 위치', 18, 34, 'start') : name(V(0, 0, 0), '카메라', 0, 34));
-  $('mvt').textContent = !moved ? '슬라이더를 좌우로 움직여 보세요. 카메라 화면과 바깥에서 본 모습이 함께 바뀝니다.' : walk ? `옆으로 ${Math.abs(v * WALK).toFixed(1)}m 걸었습니다. 카메라에서 본 방향이 의자는 ${deg(d.chair)}도, 나무는 ${deg(d.tree)}도 바뀌었고 달은 그대로입니다. 바뀐 각도가 서로 다르므로 거리를 계산할 수 있습니다.`
-    : `제자리에서 ${deg(turn / RAD)}도 돌았습니다. 화면에서 의자와 나무와 달이 모두 ${deg(turn / RAD)}도씩 움직였습니다. 바뀐 각도가 모두 같으므로 거리를 계산할 수 없습니다.`;
+  if (moved && walk) body(START, 0, pale); body(now, turn, dark); outer.visible = true; moon.visible = false; scene.fog = null; $('side').getContext('2d').drawImage(...render(back));
+  const both = moved && walk, far = p => p.clone().addScaledVector(MOON, 6), azimuth = (p, q) => Math.atan2(p.x - q.x, q.z - p.z) / RAD, [chair, tree] = [CHAIR, TREE].map(p => Math.round(azimuth(p, START) - azimuth(p, now)));
+  const ray = (p, faint) => { const [a, b] = [at(p, back), at(far(p), back)], g = Math.atan2(b[1] - a[1], b[0] - a[0]), tip = t => `L${b[0]} ${b[1]}L${b[0] - 20 * Math.cos(g + t)} ${b[1] - 20 * Math.sin(g + t)}`; return line(p, far(p), BLUE, faint) + `<path d="M${b[0]} ${b[1]}${tip(.5)}${tip(-.5)}" fill="none" stroke="${BLUE}" stroke-width="4"/>`; };
+  const rays = (p, faint) => line(p, CHAIR, RED, faint) + line(p, TREE, GREEN, faint) + ray(p, faint), tag = (p, s, dx, dy, color, a) => { const [x, y] = at(p, back); return text(x + dx, y + dy, s, color, a); };
+  const curve = (pts, color) => `<polyline points="${pts.map(p => at(p, back).join()).join(' ')}" fill="none" stroke="${color}" stroke-width="5"/>`, steps = f => Array.from({ length: 9 }, (_, k) => f(k / 8));
+  const arc = (o, color, r) => curve(steps(k => START.clone().lerp(now, k).sub(o).setLength(r).add(o)), color); // 물체에서 두 카메라를 향한 선 사이의 호
+  const half = Math.atan(Math.tan(FOV / 2 * RAD) * W / H), aim = (t, extra) => { const [o, ...e] = [now, ...[-half, half].map(a => V(now.x + 3.4 * Math.sin(t + a), EYE, now.z - 3.4 * Math.cos(t + a)))].map(p => at(p, back)); return `<path d="M${e[0]}L${o}L${e[1]}" fill="none" stroke="#fff" stroke-width="4" ${extra}/>`; };
+  $('sideT').innerHTML = (walk ? '' : (moved ? aim(0, 'stroke-dasharray="4 8"') + curve(steps(k => V(now.x + 3.2 * Math.sin(half + turn * k), EYE, now.z - 3.2 * Math.cos(half + turn * k))), '#1c2430') + tag(V(now.x + 3.4 * Math.sin(half + turn), EYE, now.z - 3.4 * Math.cos(half + turn)), `${+(turn / RAD).toFixed(1)}도`, 14, 8, '#1c2430', 'start') : '') + aim(turn, '')) + (both ? rays(START, true) : '') + rays(now, false) + (both ? arc(CHAIR, RED, 1.5) + arc(TREE, GREEN, 4.2) : '')
+    + tag(CHAIR, both ? `의자 ${chair}도` : '의자', -34, 8, RED, 'end') + tag(TREE, both ? `나무 ${tree}도` : '나무', -92, 8, GREEN, 'end') + tag(far(now), '달 방향', 8, -46, BLUE) + tag(far(now), '(아주 멀리)', 8, -16, BLUE)
+    + (both ? tag(START, '처음 위치', -26, 10, '#4a525e', 'end') + tag(now, '지금 위치', 26, 10, '#1c2430', 'start') : tag(START, '카메라', -26, 10, '#1c2430', 'end'));
+  $('mvt').textContent = !moved ? '슬라이더를 오른쪽으로 밀어 보세요.' : walk ? `카메라가 오른쪽으로 ${(v * WALK).toFixed(1)}m 이동했습니다. 카메라에서 본 방향이 가까운 의자는 ${chair}도, 먼 나무는 ${tree}도 바뀌었고 달은 그대로입니다. 많이 바뀐 물체가 더 가까이 있습니다.`
+    : `카메라가 제자리에서 오른쪽으로 ${+(turn / RAD).toFixed(1)}도 돌았습니다. 화면에서는 의자, 나무, 달이 모두 왼쪽으로 ${+(turn / RAD).toFixed(1)}도씩 똑같이 움직였습니다. 어느 것이 가까운지 알 수 없습니다.`;
+  $('sideC').textContent = walk ? '카메라와 물체를 뒤에서 내려다본 모습. 점선은 처음 위치에서, 실선은 지금 위치에서 바라본 방향입니다.' : '카메라와 물체를 뒤에서 내려다본 모습. 흰 선 안쪽이 화면에 보이는 범위이고 점선은 처음 범위입니다.';
+  $('mv0').textContent = walk ? '처음 위치' : '처음 방향';
+  $('mvr').textContent = walk ? '오른쪽 1m' : `오른쪽 ${TURN}도`;
+  $('mvl').textContent = walk ? '카메라를 오른쪽으로 옮겨 보세요' : '카메라를 오른쪽으로 돌려 보세요';
   $('walk').setAttribute('aria-pressed', walk); $('turn').setAttribute('aria-pressed', !walk);
 }
-$('mv').oninput = show; for (const k of ['walk', 'turn']) $(k).onclick = () => { walk = k === 'walk'; if ($('mv').value == 0) $('mv').value = 30; show(); }; show();
+$('mv').oninput = show; for (const k of ['walk', 'turn']) $(k).onclick = () => { walk = k === 'walk'; show(); }; show();
