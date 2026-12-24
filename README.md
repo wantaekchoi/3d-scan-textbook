@@ -2,8 +2,15 @@
 
 **교재 읽기: <https://wantaekchoi.github.io/3d-scan-textbook/>**
 
-폰으로 찍은 영상을 가우시안 스플래팅을 이용해 3D로 만들 때 참고하는 한국어 교재입니다. 학습에는 시간이 오래 걸리기 때문에 학습을 시작하기 전에 카메라 위치와 포인트 클라우드를 확인하고 다시 촬영할지 판단하는 방법을 설명합니다. 저장소를 내려받아 `index.html`을 열면 인터넷 없이도 읽을 수 있습니다.
+폰으로 찍은 영상을 가우시안 스플래팅으로 3D로 만드는 방법을 설명하는 한국어 교재입니다. 1장에서 예제 영상으로 처음부터 끝까지 따라 해 보고 2장부터는 촬영 방법과 중간 결과를 확인하는 방법, 결과가 잘못되었을 때 원인을 찾는 방법을 다룹니다. 저장소를 내려받아 `index.html`을 열면 인터넷 없이도 읽을 수 있습니다.
 
-예제는 모두 여섯 개이고 예제마다 영상과 계산 결과가 있습니다. 예제 1의 [전시실](https://wantaekchoi.github.io/3d-scan-textbook/ex1/3d.html?noanim)과 예제 2의 [거리](https://wantaekchoi.github.io/3d-scan-textbook/ex2/3d.html?noanim)는 브라우저에서 3D로 바로 볼 수 있습니다.
+`solve.py`는 영상에서 사진을 뽑아 카메라 위치를 계산하고 결과를 그림으로 그리는 프로그램입니다. ffmpeg와 파이썬이 필요하고 설치 순서는 교재 1.2절에 있습니다.
 
-예제 영상은 모두 코드로 만든 가상 공간에서 촬영했습니다. 예제 1의 전시실을 만드는 코드는 [`make`](make) 폴더에 있습니다.
+```
+pip install pycolmap numpy pillow
+python solve.py make/walk.mp4
+```
+
+[전시실](https://wantaekchoi.github.io/3d-scan-textbook/ex1/3d.html?noanim)과 [거리](https://wantaekchoi.github.io/3d-scan-textbook/ex2/3d.html?noanim)의 완성된 3D는 브라우저에서 볼 수 있습니다.
+
+예제 영상은 모두 코드로 만든 가상 공간에서 촬영했습니다. 전시실을 만드는 코드는 [`make`](make) 폴더에 있습니다.

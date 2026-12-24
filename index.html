@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>폰 영상으로 3D 만들기: 학습 전에 확인할 것</title>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>폰 영상으로 3D 만들기</title>
 <style>
 :root{--ink:#1c2430;--soft:#5a6472;--line:#cfd5dd;--key:#1f4e8c;--tint:#eef3f9;--red:#c8281f}
 *{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:17px/1.8 'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:break-word}
@@ -17,282 +17,363 @@ figcaption{font-size:15px;line-height:1.6;color:var(--soft);padding-top:8px}figc
 .view{position:relative}.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--soft)}.view canvas{display:block;width:100%}.lab .view svg{position:absolute;inset:0;height:100%;background:none}.view text{paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}.lab .cap{margin:4px 0 0;font-size:14px;color:var(--soft)}.seg{display:flex;gap:8px;margin-bottom:12px}.seg button{flex:1;min-height:44px;font:inherit;font-weight:700;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}.seg button[aria-pressed=true]{background:var(--key);color:#fff}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--key);outline-offset:2px}
 .scroll{overflow-x:auto;margin:16px 0}table{border-collapse:collapse;width:100%;font-size:clamp(13.5px,3.7vw,15.5px);line-height:1.55;font-variant-numeric:tabular-nums;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}caption{text-align:left;font-weight:700;padding-bottom:6px;font-size:15px}th,td{text-align:left;padding:9px 8px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:700}
 code{font:14px ui-monospace,Menlo,monospace;background:var(--tint);padding:2px 5px;word-break:break-all}@media print{section{break-before:page}.ex,figure,.lab{break-inside:avoid}}
-.cap2{font-size:15px;line-height:1.6;color:var(--soft);margin:0 0 18px}.cap2 b{color:var(--ink)}.ex .two{gap:6px}.ex .two figure{margin:4px 0}.ex img{display:block}</style></head>
-<body><main><header><h1>폰 영상으로 3D 만들기</h1><p>가우시안 스플래팅 학습을 시작하기 전에 카메라 위치와 포인트 클라우드(3차원 점의 모음)를 확인하고 다시 촬영할지 판단하는 방법을 설명합니다.</p><p style="margin-top:10px">가우시안 스플래팅은 색과 투명도가 있는 작은 타원체를 많이 배치해서 3D 장면을 표현하는 기술입니다. 타원체의 위치와 모양, 색을 원본 사진에 맞게 조금씩 조정하는 과정을 학습이라고 합니다.</p></header>
+.cap2{font-size:15px;line-height:1.6;color:var(--soft);margin:0 0 18px}.cap2 b{color:var(--ink)}.ex .two{gap:6px}.ex .two figure{margin:4px 0}.ex img{display:block}pre{background:var(--tint);padding:12px 14px;margin:14px 0;overflow-x:auto;line-height:1.6}pre code{background:none;padding:0;word-break:normal;white-space:pre}
+.toc ol ol{margin:0 0 6px;padding-left:calc(3em + 14px)}.toc ol ol a{padding:3px 0;border:0;font-size:15.5px;color:var(--soft)}</style></head>
+<body><main><header><h1>폰 영상으로 3D 만들기</h1><p>폰으로 찍은 영상을 가우시안 스플래팅으로 3D로 만드는 방법을 설명합니다. 촬영 방법부터 중간 결과를 확인하고 잘못된 원인을 찾아 다시 촬영하는 과정까지 예제 영상으로 따라 할 수 있습니다.</p></header>
 <nav class="toc"><b>차례</b><ol>
-<li><a href="#c1"><span>1장</span>사진으로 거리를 계산하는 원리</a></li>
-<li><a href="#c2"><span>2장</span>포인트 클라우드 읽기</a></li>
-<li><a href="#c3"><span>3장</span>카메라 경로 확인하기</a></li>
-<li><a href="#c4"><span>4장</span>벽이 두껍게 보이는 이유</a></li>
-<li><a href="#c5"><span>5장</span>품질 지표 읽기</a></li>
-<li><a href="#c6"><span>6장</span>영상을 나눠 찍은 경우와 앞쪽이 비어 있는 경우</a></li>
-<li><a href="#c7"><span>7장</span>학습할지 다시 촬영할지 결정하기</a></li>
-<li><a href="#made"><span>부록</span>예제 영상을 만든 방법</a></li>
+<li><a href="#c1"><span>1장</span>한 번 따라 해 보기</a><ol><li><a href="#c1-1">영상 하나가 3D가 되는 과정</a></li><li><a href="#c1-2">준비물과 설치</a></li><li><a href="#c1-3">전시실 영상으로 끝까지 해 보기</a></li><li><a href="#c1-4">학습할까, 다시 찍을까</a></li></ol></li>
+<li><a href="#c2"><span>2장</span>촬영하기</a><ol><li><a href="#c2-1">걸으면서 찍기</a></li><li><a href="#c2-2">카메라를 옆으로 향하게 들기</a></li><li><a href="#c2-3">화각과 초점거리</a></li><li><a href="#c2-4">움직이는 물체 피하기</a></li><li><a href="#c2-5">긴 길을 나눠 찍기</a></li></ol></li>
+<li><a href="#c3"><span>3장</span>학습 전에 중간 결과 확인하기</a><ol><li><a href="#c3-1">포인트 클라우드 보기</a></li><li><a href="#c3-2">카메라 경로 보기</a></li><li><a href="#c3-3">네 가지 품질 지표</a></li></ol></li>
+<li><a href="#c4"><span>4장</span>잘못된 결과의 원인 찾기</a><ol><li><a href="#c4-1">경로가 끊긴 경우: 무늬 없는 벽이 있는 복도</a></li><li><a href="#c4-2">서로 다른 곳이 겹친 경우: 똑같은 교실이 이어지는 복도</a></li><li><a href="#c4-3">벽이 두껍게 나온 경우: 높은 건물</a></li><li><a href="#c4-4">거리가 틀린 경우: 저녁 거리</a></li><li><a href="#c4-5">두 영상이 이어지지 않은 경우: 둘로 나눠 찍은 등산로</a></li></ol></li>
+<li><a href="#c5"><span>5장</span>결정하고 완성하기</a><ol><li><a href="#c5-1">무엇을 할지 고르기</a></li><li><a href="#c5-2">다시 촬영해서 고친 예</a></li><li><a href="#c5-3">학습하고 완성된 3D 보기</a></li></ol></li>
+<li><a href="#app"><span>부록</span>예제 영상과 용어</a><ol><li><a href="#app-1">예제 영상을 볼 때 주의할 점</a></li><li><a href="#app-2">용어</a></li></ol></li>
 </ol></nav>
 
-<section id="c1"><h2><span class="no">1장</span>사진으로 거리를 계산하는 원리</h2>
-<div class="goal"><b>학습 목표</b><ul>
-<li>카메라를 옆으로 돌리고 걷는 이유를 이해합니다.</li>
-<li>벽이 두껍게 나오는 이유를 이해합니다.</li>
-<li>먼 벽을 찍을 때 초점거리를 직접 입력해야 하는 이유를 이해합니다.</li>
-</ul></div>
+<section id="c1"><h2><span class="no">1장</span>한 번 따라 해 보기</h2>
+<div class="goal"><b>학습 목표</b><ul><li>영상이 3D가 되는 과정을 이해합니다.</li><li>예제 영상으로 카메라 위치를 계산하고 3D를 만들 수 있습니다.</li></ul></div>
 
-<h3><span class="no">1.1</span>시차</h3>
-<p>영상 파일에는 촬영할 때 카메라가 어디에 있었는지 기록되어 있지 않습니다. 그래서 프로그램은 먼저 사진마다 모서리나 무늬처럼 눈에 띄는 점을 찾습니다. 이런 점을 <b>특징점</b>이라고 합니다. 여러 사진에서 같은 특징점을 찾아 짝지은(매칭) 다음 그 점이 화면에서 얼마나 움직였는지를 보고 카메라 위치와 점까지의 거리를 함께 계산합니다. 이 과정을 SfM(Structure from Motion)이라고 부릅니다.</p>
+<h3 id="c1-1"><span class="no">1.1</span>영상 하나가 3D가 되는 과정</h3>
+<p>영상은 네 단계를 거쳐 3D가 됩니다.</p>
+<div class="scroll"><table><caption>표 1-1. 3D를 만드는 과정</caption>
+<tr><th>단계</th><th>하는 일</th><th>예제 영상에서 걸린 시간</th></tr>
+<tr><td>1. 사진 뽑기</td><td>영상에서 1초에 5장씩 사진을 뽑음</td><td rowspan="2" style="vertical-align:middle">약 1분</td></tr>
+<tr><td>2. 카메라 위치 계산</td><td>사진을 비교해서 촬영할 때 카메라가 있던 위치를 계산</td></tr>
+<tr><td>3. 확인</td><td>계산 결과를 그림으로 보고 학습할지 다시 촬영할지 결정</td><td>직접 확인</td></tr>
+<tr><td>4. 학습</td><td>사진과 카메라 위치를 이용해 3D 장면을 만듦</td><td>약 12분</td></tr>
+</table></div>
+<p class="cap2">8초 영상에서 사진 40장을 뽑아 M1 맥북 에어(메모리 16GB)에서 잰 시간입니다. 1단계와 2단계는 이 교재의 <code>solve.py</code>가 한 번에 처리합니다. 사진이 많아지면 훨씬 오래 걸립니다.</p>
+<p>영상 파일에는 촬영할 때 카메라가 어디에 있었는지 기록되어 있지 않습니다. 그래서 프로그램은 먼저 사진마다 모서리나 무늬처럼 눈에 띄는 점을 찾습니다. 이런 점을 <b>특징점</b>이라고 합니다. 그다음 여러 사진에서 같은 특징점을 찾아 짝을 짓는데 이것을 매칭이라고 합니다. 짝지은 특징점이 화면에서 얼마나 움직였는지를 보면 카메라 위치와 특징점까지의 거리를 함께 계산할 수 있습니다. 이 과정을 SfM(Structure from Motion)이라고 부릅니다.</p>
+<p>거리를 알아낸 특징점을 3차원 공간에 찍어 놓은 것이 <b>포인트 클라우드</b>입니다. 포인트 클라우드는 점만 있어서 벽이나 물체가 비쳐 보입니다. <b>가우시안 스플래팅</b>은 점마다 색과 투명도가 있는 작은 타원체를 놓고 원본 사진과 비슷해 보이도록 타원체의 위치와 모양, 색을 조금씩 바꿉니다. 이 과정을 <b>학습</b>이라고 합니다.</p>
+<p>카메라 위치가 틀리면 학습을 오래 해도 3D가 제대로 나오지 않습니다. 그래서 이 교재에서는 3번 단계를 자세히 다룹니다.</p>
+
+<h3 id="c1-2"><span class="no">1.2</span>준비물과 설치</h3>
+<div class="scroll"><table><caption>표 1-2. 필요한 프로그램</caption>
+<tr><th>프로그램</th><th>쓰는 곳</th><th>설치</th></tr>
+<tr><td><a href="https://ffmpeg.org/download.html">ffmpeg</a></td><td>영상에서 사진 뽑기</td><td>맥에서는 <a href="https://brew.sh/ko/">Homebrew</a>를 설치하고 <code>brew install ffmpeg</code></td></tr>
+<tr><td><a href="https://www.python.org/downloads/">파이썬</a> 3.10~3.14</td><td>계산 프로그램 실행</td><td>공식 설치 파일 받기. <code>python3 --version</code>으로 확인</td></tr>
+<tr><td><a href="https://github.com/colmap/colmap">COLMAP</a>(pycolmap)</td><td>카메라 위치 계산</td><td>아래 명령으로 설치</td></tr>
+<tr><td><a href="https://github.com/ArthurBrussee/brush/releases">Brush</a></td><td>학습하고 3D 보기</td><td>Assets에서 <code>brush-app-aarch64-apple-darwin.tar.xz</code>를 받아 압축 풀기(애플 칩 맥)</td></tr>
+</table></div>
+<p>네 프로그램 모두 무료이고 애플 칩 맥, 윈도우, 리눅스용이 있습니다. 인텔 맥용 설치 파일은 없는 것이 있습니다. 이 교재의 명령은 맥에서만 실행해 보았고 윈도우와 리눅스에서는 확인하지 않았습니다.</p>
+<p>예제 영상과 계산 프로그램 <code>solve.py</code>는 <a href="https://github.com/wantaekchoi/3d-scan-textbook">이 교재의 저장소</a>에 있습니다. 저장소 화면에서 Code 버튼을 누르고 Download ZIP을 고르면 모두 받을 수 있습니다. 압축을 풀면 <code>3d-scan-textbook-main</code> 폴더가 생깁니다. Brush의 압축을 풀면 나오는 폴더에서 <code>brush_app</code> 파일을 찾아 이 폴더로 옮깁니다.</p>
+<p>터미널을 열고 다음 명령을 한 줄씩 실행합니다. 첫 줄은 내려받은 폴더로 이동하는 명령이고 다른 곳에 풀었다면 그 위치로 바꿉니다. 둘째 줄과 셋째 줄은 이 폴더에서만 쓰는 파이썬 환경을 만들고 켭니다. 넷째 줄은 계산에 필요한 프로그램을 설치합니다.</p>
+<pre><code>cd ~/Downloads/3d-scan-textbook-main
+python3 -m venv venv
+source venv/bin/activate
+pip install pycolmap numpy pillow</code></pre>
+<p>터미널을 새로 열었을 때는 첫 줄과 셋째 줄을 다시 실행합니다. 맥에서 <code>brush_app</code>을 처음 실행할 때 확인되지 않은 개발자라는 경고가 나오면 시스템 설정의 개인정보 보호 및 보안에서 실행을 허용하고 같은 명령을 다시 실행합니다.</p>
+
+<h3 id="c1-3"><span class="no">1.3</span>전시실 영상으로 끝까지 해 보기</h3>
+<p>가상 공간에 만든 전시실입니다. 카메라를 벽 쪽으로 향하게 하고 벽을 따라 1초에 1m씩 8초 동안 걸으면서 촬영했습니다.</p>
+<figure><video controls muted playsinline preload="metadata" src="make/walk.mp4" style="width:100%"></video><figcaption>전시실 영상</figcaption></figure>
+<p><b>카메라 위치 계산하기.</b> 앞에서 이동한 폴더에서 다음 명령을 실행합니다.</p>
+<pre><code>python solve.py make/walk.mp4</code></pre>
+<p>계산 과정이 길게 나오고 마지막에 다음 결과가 나옵니다. 사진과 계산 결과는 <code>walk</code> 폴더에 저장됩니다.</p>
+<pre><code>등록된 사진 수: 40장 중 40장
+사진당 점 개수: 361개
+재투영 오차: 0.27픽셀
+삼각측량 각도: 17도
+초점거리: 0.84
+그림: walk/check.png</code></pre>
+<p>사진 40장이 모두 등록되었는지만 확인하고 넘어갑니다. 등록되었다는 것은 카메라 위치가 계산되었다는 뜻입니다. 나머지 숫자는 <a href="#c3-3">3.3절</a>에서, 초점거리는 <a href="#c2-3">2.3절</a>에서 설명합니다.</p>
+<p><b>그림 확인하기.</b> <code>walk/check.png</code>를 엽니다. 왼쪽(TOP)은 위에서 본 그림이고 가운데(SIDE)는 옆에서, 여기서는 벽을 정면으로 바라본 그림입니다. 빨간 점은 카메라이고 나머지 점은 포인트 클라우드입니다. 오른쪽(ORDER)은 카메라가 걷는 방향으로 얼마나 갔는지 사진 순서대로 나타낸 그래프입니다. 가로축은 사진 순서이고 세로축은 거리입니다.</p>
+<figure><img src="ex1/check-walk.webp" alt="전시실 영상의 계산 결과. 벽은 곧은 선이고 카메라는 벽과 나란히 일정한 간격으로 움직임" loading="lazy" style="width:100%"><figcaption>전시실 영상의 계산 결과</figcaption></figure>
+<p>위에서 본 그림에서 벽이 가는 직선으로 보이고 카메라는 벽과 나란히 움직였습니다. 오른쪽 그림의 점들도 고르게 올라갑니다. 일정한 속도로 걸었다는 뜻이므로 영상과 같습니다. 이 결과로 학습해도 됩니다.</p>
+<p><b>학습하기.</b> Brush에 <code>walk</code> 폴더를 넣고 학습합니다. 7000은 학습 횟수입니다. 직접 찍은 영상도 먼저 이 횟수로 학습해 봅니다.</p>
+<pre><code>./brush_app walk --total-steps 7000 --export-every 7000 --export-name walk.ply</code></pre>
+<p>다른 영상으로 할 때는 <code>walk</code>와 <code>walk.ply</code>를 그 영상의 이름으로 바꿉니다. 학습이 끝나면 <code>brush_app</code>이 있는 폴더에 <code>walk.ply</code> 파일이 생깁니다. 이 파일이 완성된 3D입니다. <code>./brush_app walk.ply --with-viewer</code>를 실행하면 3D를 볼 수 있는 창이 열립니다.</p>
+<p>아래는 같은 영상으로 만든 3D를 원본과 비교한 그림입니다. 왼쪽이 원본이고 오른쪽이 3D입니다.</p>
+<div class="two keep"><figure><img src="ex1/path-original.webp" alt="촬영 경로에서 본 원본" loading="lazy" style="width:100%"></figure><figure><img src="ex1/path-made.webp" alt="촬영 경로에서 본 3D" loading="lazy" style="width:100%"></figure></div><p class="cap2"><b>촬영 경로에서 본 모습.</b> 원본과 거의 같습니다.</p><div class="two keep"><figure><img src="ex1/above-original.webp" alt="1.2m 위에서 내려다본 모습, 원본" loading="lazy" style="width:100%"></figure><figure><img src="ex1/above-made.webp" alt="1.2m 위에서 내려다본 모습, 영상으로 만든 3D" loading="lazy" style="width:100%"></figure></div><p class="cap2"><b>1.2m 위에서 내려다본 모습.</b> 상자 윗면이 뭉개졌고 가까운 바닥은 비어 있습니다.</p><div class="two keep"><figure><img src="ex1/beyond-original.webp" alt="오른쪽으로 돌아본 모습, 원본" loading="lazy" style="width:100%"></figure><figure><img src="ex1/beyond-made.webp" alt="오른쪽으로 돌아본 모습, 영상으로 만든 3D" loading="lazy" style="width:100%"></figure></div><p class="cap2"><b>오른쪽으로 돌아본 모습.</b> 영상에 거의 나오지 않은 오른쪽 끝은 검게 비어 있습니다.</p>
+<p>충분히 촬영한 부분은 벽돌 무늬까지 복원되었지만 거의 촬영하지 않은 부분은 뭉개지거나 비어 있습니다. 영상에 없는 곳을 프로그램이 채워 주지는 않습니다.</p>
+<p><a href="ex1/3d.html?noanim"><b>3D 직접 둘러보기</b></a>(6.8MB) · <a href="ex1/walk-iphone.spz" download>아이폰용 3D 파일 받기</a>(3.3MB, SPZ 파일을 지원하는 앱에서 열기)</p>
+
+<h3 id="c1-4"><span class="no">1.4</span>학습할까, 다시 찍을까</h3>
+<p>내 영상으로 할 때는 영상을 교재 폴더에 넣고 명령의 파일 이름만 바꿉니다. 아이폰에서 찍은 <code>.MOV</code> 파일도 그대로 쓸 수 있습니다. 처음에는 10초 안팎의 짧은 영상으로 해 봅니다.</p>
+<p>계산이 끝나면 다음 세 가지를 차례로 확인합니다.</p>
+<div class="scroll"><table><caption>표 1-3. 학습하기 전에 확인할 것</caption>
+<tr><th>순서</th><th>확인할 것</th><th>이상이 있으면</th></tr>
+<tr><td>1. 카메라 경로</td><td>빨간 점이 내가 걸은 길과 같은가</td><td>학습하지 않음. 4장에서 원인을 찾음</td></tr>
+<tr><td>2. 벽</td><td>가까운 벽이 가는 선 하나로 보이는가</td><td>4.3절에서 원인을 찾음</td></tr>
+<tr><td>3. 거리</td><td>걸은 거리와 벽까지의 거리의 비율이 실제와 비슷한가</td><td>4.4절의 방법으로 다시 계산</td></tr>
+</table></div>
+<p>화면에 나온 숫자는 여기에 넣지 않았습니다. 카메라 위치가 완전히 틀렸는데도 숫자는 좋게 나올 때가 있기 때문입니다. 4장에 그런 예제가 여러 개 있습니다.</p>
+
+<div class="sum"><b class="t">핵심 정리</b><ul><li>영상은 사진 뽑기, 카메라 위치 계산, 확인, 학습을 거쳐 3D가 됩니다.</li><li>학습하기 전에 카메라 경로, 벽, 거리 순서로 확인합니다.</li><li>영상에 나오지 않은 곳은 3D에서도 비어 있습니다.</li></ul></div></section>
+
+<section id="c2"><h2><span class="no">2장</span>촬영하기</h2>
+<div class="goal"><b>학습 목표</b><ul><li>카메라를 옆으로 향하게 들고 걸으면서 찍는 이유를 이해합니다.</li><li>멀리 있는 벽을 찍을 때 초점거리를 입력해야 하는 이유를 이해합니다.</li><li>긴 길을 여러 영상으로 나눠 찍을 수 있습니다.</li></ul></div>
+
+<h3 id="c2-1"><span class="no">2.1</span>걸으면서 찍기</h3>
 <div class="def"><b>시차</b> 보는 위치가 바뀔 때 가까운 물체가 먼 물체보다 화면에서 더 많이 움직이는 현상</div>
-<p>밤길을 걸으면 가까운 가로수는 금방 뒤로 지나가는데 달은 계속 따라오는 것처럼 보입니다. 달이 아주 멀리 있어서 걷는 동안 보이는 방향이 거의 바뀌지 않기 때문입니다. 그래서 걸을 때 많이 움직여 보이는 물체일수록 가까이 있다고 볼 수 있습니다.</p>
-<p>시차는 천문학에서도 쓰는 말입니다. 지구가 태양을 한 바퀴 도는 동안 가까운 별은 먼 별을 배경으로 조금씩 움직여 보입니다. 이 움직임으로 구한 각도를 연주시차라고 하고 별까지의 거리를 계산할 때 씁니다. 영상으로 3D를 만들 때는 지구 대신 카메라가 움직입니다.</p>
+<p>밤길을 걸으면 가까운 가로수는 금방 뒤로 지나가는데 달은 계속 따라오는 것처럼 보입니다. 달이 아주 멀리 있어서 걷는 동안 보이는 방향이 거의 바뀌지 않기 때문입니다. 이처럼 많이 움직여 보이는 물체일수록 가까이 있습니다. 프로그램도 같은 방법으로 거리를 계산합니다.</p>
 <div class="lab"><div class="seg"><button id="walk" aria-pressed="true">옆으로 걷기</button><button id="turn" aria-pressed="false">제자리에서 돌기</button></div>
 <div class="two"><div><div class="view"><canvas id="eye" width="720" height="460" role="img" aria-label="카메라 화면에 보이는 의자와 나무와 달. 흐린 것은 처음 모습"></canvas><svg viewBox="0 0 720 460" aria-hidden="true"><g id="eyeT" font-size="30" font-weight="700"></g></svg></div><p class="cap">카메라 화면. 흐린 것이 처음 모습입니다.</p></div><div><div class="view"><canvas id="side" width="720" height="640" role="img" aria-label="카메라 뒤에서 내려다본 카메라, 의자, 나무의 위치와 달의 방향"></canvas><svg viewBox="0 0 720 640" aria-hidden="true"><g id="sideT" font-size="30" font-weight="700"></g></svg></div><p class="cap" id="sideC">카메라와 물체를 뒤에서 내려다본 모습</p></div></div>
-<label for="mv" id="mvl">카메라를 오른쪽으로 옮겨 보세요</label><input id="mv" type="range" min="0" max="50" step="5" value="35"><div class="ends"><span id="mv0">처음 위치</span><span id="mvr">오른쪽 1m</span></div><p id="mvt" aria-live="polite">이 그림은 WebGL을 지원하는 브라우저에서 움직입니다.</p></div><p><b>그림 1-1.</b> 카메라가 오른쪽으로 이동하면 화면 속 물체는 왼쪽으로 움직입니다. 가까운 의자는 많이 움직이고 먼 나무는 조금 움직이며 달은 움직이지 않습니다. 프로그램은 이 차이를 보고 무엇이 얼마나 가까운지 계산합니다. 제자리에서 돌면 셋의 방향이 똑같이 바뀌기 때문에 거리를 계산할 수 없습니다.</p><p>옆으로 걷기에서 내려다본 그림의 숫자는 처음 위치에서 바라본 방향과 지금 위치에서 바라본 방향의 차이입니다. 의자나 나무가 돌아간 각도가 아닙니다. 제자리에서 돌기의 숫자는 카메라가 돌아간 각도입니다. 가까운 의자는 두 방향이 크게 다르지만 달은 아주 멀리 있어서 두 방향이 거의 같습니다. 내려다본 그림의 파란 화살표는 달이 있는 방향만 나타냅니다. 화면 속 달은 잘 보이도록 실제보다 크게 그렸습니다.</p>
-<div class="ex" id="ex1"><h4>예제 1. 걸으면서 찍은 영상과 제자리에서 돌면서 찍은 영상</h4><div>
-<p>같은 전시실을 8초씩 두 번 촬영했습니다. 첫 번째 영상은 옆으로 8m를 걸으면서 찍었고 두 번째 영상은 제자리에서 돌면서 찍었습니다. 두 영상은 <a href="#made">부록</a>에 있습니다.</p>
-<div class="scroll"><table><caption>표 1-1. 두 영상의 카메라 위치 계산 결과</caption>
-<tr><th></th><th>옆으로 걷기</th><th>제자리에서 돌기</th></tr>
-<tr><td>비교한 사진 쌍</td><td>3,135쌍</td><td>3,135쌍</td></tr>
-<tr><td>한 쌍에서 매칭된 특징점</td><td>2,338개</td><td>2,030개</td></tr>
-<tr><td>거리를 계산할 수 있는 쌍</td><td><b>176쌍</b></td><td><b>0쌍</b></td></tr>
-<tr><td>3D</td><td>완성</td><td>카메라 위치 계산 실패</td></tr>
-</table></div>
-<p class="cap2">영상마다 사진 120장을 뽑아 앞뒤 30장끼리 비교한 결과입니다. 특징점 개수는 중앙값입니다. 걸으면서 찍은 영상의 3D는 모든 사진을 서로 비교해서 만들었습니다.</p>
-<p>제자리에서 돌면서 찍은 영상도 한 쌍에서 특징점이 2,000개 넘게 매칭되었습니다. 하지만 거리를 계산할 수 있는 쌍은 하나도 없었습니다. 특징점을 아무리 많이 찾아도 <b>카메라 위치가 바뀌지 않으면</b> 거리를 계산할 수 없습니다.</p>
-<p>아래는 걸으면서 찍은 영상으로 만든 3D를 원본과 비교한 그림입니다. 왼쪽이 원본이고 오른쪽이 영상으로 만든 3D입니다.</p>
-<div class="two keep"><figure><img src="ex1/path-original.webp" alt="촬영 경로에서 본 원본" loading="lazy" style="width:100%"></figure><figure><img src="ex1/path-made.webp" alt="촬영 경로에서 본 3D" loading="lazy" style="width:100%"></figure></div><p class="cap2"><b>촬영 경로에서 본 모습.</b> 원본과 거의 같습니다. 이 그림만 3D의 화각을 프로그램이 계산한 값에 맞췄습니다. 이유는 <a href="#made">부록</a>에서 설명합니다.</p><div class="two keep"><figure><img src="ex1/above-original.webp" alt="1.2m 위에서 내려다본 모습, 원본" loading="lazy" style="width:100%"></figure><figure><img src="ex1/above-made.webp" alt="1.2m 위에서 내려다본 모습, 영상으로 만든 3D" loading="lazy" style="width:100%"></figure></div><p class="cap2"><b>1.2m 위에서 내려다본 모습.</b> 상자 윗면이 뭉개졌고 가까운 바닥은 비어 있습니다.</p><div class="two keep"><figure><img src="ex1/beyond-original.webp" alt="오른쪽으로 돌아본 모습, 원본" loading="lazy" style="width:100%"></figure><figure><img src="ex1/beyond-made.webp" alt="오른쪽으로 돌아본 모습, 영상으로 만든 3D" loading="lazy" style="width:100%"></figure></div><p class="cap2"><b>오른쪽으로 돌아본 모습.</b> 영상에 거의 나오지 않은 오른쪽 끝은 검게 비어 있습니다.</p>
-<p>충분히 촬영한 부분은 벽돌 무늬까지 복원되었지만 거의 촬영하지 않은 부분은 뭉개지거나 비어 있습니다. 영상에 없는 곳을 프로그램이 채워 주지는 않습니다.</p>
-<p><a href="ex1/3d.html?noanim"><b>3D 직접 둘러보기</b></a>(6.8MB) · <a href="ex1/walk-iphone.spz" download>아이폰용 3D 파일 받기</a>(SPZ, 3.3MB)</p>
+<label for="mv" id="mvl">카메라를 오른쪽으로 옮겨 보세요</label><input id="mv" type="range" min="0" max="50" step="5" value="35"><div class="ends"><span id="mv0">처음 위치</span><span id="mvr">오른쪽 1m</span></div><p id="mvt" aria-live="polite">이 그림은 WebGL을 지원하는 브라우저에서 움직입니다.</p></div><p><b>그림 2-1.</b> 카메라가 오른쪽으로 이동하면 화면 속 물체는 왼쪽으로 움직입니다. 가까운 의자는 많이 움직이고 먼 나무는 조금 움직이며 달은 움직이지 않습니다. 제자리에서 돌면 셋의 방향이 똑같이 바뀌기 때문에 거리를 계산할 수 없습니다.</p>
+<p>'옆으로 걷기'의 숫자는 물체가 보이는 방향이 얼마나 바뀌었는지를 나타냅니다. '제자리에서 돌기'의 숫자는 카메라가 돌아간 각도입니다. 파란 화살표는 달이 있는 방향만 나타냅니다. 화면 속 달은 잘 보이도록 실제보다 크게 그렸습니다.</p>
+<div class="ex" id="ex1"><h4>예제. 제자리에서 돌면서 찍은 전시실</h4><div>
+<p>1장의 전시실을 이번에는 한자리에 서서 90도 돌면서 촬영했습니다.</p>
+<div class="two"><figure><video controls muted playsinline preload="metadata" src="make/turn.mp4" style="width:100%"></video><figcaption>제자리에서 돌면서 찍은 영상</figcaption></figure><figure><img src="ex1/check-turn.webp" alt="제자리에서 돈 영상의 계산 결과. 카메라가 호를 그리며 움직였고 벽도 둥글게 휘어 있음" loading="lazy" style="width:100%"><figcaption>계산 결과. 왼쪽이 위에서 본 그림</figcaption></figure></div>
+<p>사진 40장이 모두 등록되었고 재투영 오차도 0.33픽셀로 작습니다. 하지만 그림은 실제와 전혀 다릅니다. 한자리에 있던 카메라가 둥글게 움직인 것으로 나왔고 평평한 벽도 둥글게 휘었습니다. 거리를 알 수 없는데도 프로그램이 사진에 맞는 답을 억지로 찾았기 때문입니다.</p>
+<p>특징점은 걸으면서 찍은 영상만큼 많이 매칭되었습니다. 하지만 특징점이 많아도 <b>카메라 위치가 바뀌지 않으면</b> 거리를 계산할 수 없습니다.</p>
 </div></div>
 
-<h3><span class="no">1.2</span>각도와 거리 오차</h3>
-<p>한 점을 서로 다른 두 위치에서 촬영했다고 가정하겠습니다. 두 시선이 이루는 각도가 작으면 화면에서 점의 위치가 조금만 틀려도 거리 오차가 크게 늘어납니다. 이때 오차는 주로 <b>카메라가 보는 방향</b>으로 생깁니다.</p>
+<h3 id="c2-2"><span class="no">2.2</span>카메라를 옆으로 향하게 들기</h3>
+<p><b>평소처럼 앞으로 걸으면서 카메라만 옆으로 향하게 듭니다.</b> 가까운 벽은 화면에서 빠르게 지나가기 때문에 1초에 1m보다 빠르지 않게 천천히 걷습니다. 한 번 지나가면 한쪽만 촬영되므로 반대쪽은 돌아오면서 촬영합니다.</p>
+<p>정면을 찍으면서 걸으면 거리 오차가 커집니다. 정면에 있는 물체는 걸어가도 보이는 방향이 거의 바뀌지 않기 때문입니다. 한 점을 서로 다른 두 위치에서 보았을 때 두 시선 사이의 각도가 작으면 화면에서 점의 위치가 조금만 틀려도 거리가 크게 달라집니다.</p>
 <div class="lab"><svg viewBox="0 0 360 310" role="img" aria-label="두 위치에서 한 점을 본 시선과 그 점의 오차 범위"><g id="rays"></g></svg>
-<label for="an">두 시선 사이의 각도: <span id="anv"></span></label><input id="an" type="range" min="4" max="25" value="5"><p id="ant" aria-live="polite"></p></div><p><b>그림 1-2.</b> 빨간 부분은 점이 있을 수 있는 범위입니다. 잘 보이도록 실제보다 크게 그렸습니다.</p>
-<p>각도가 같더라도 점이 멀리 있으면 오차가 커집니다. 그래서 계산한 점을 모아 보면 먼 벽이 가까운 벽보다 두껍게 나옵니다.</p>
+<label for="an">두 시선 사이의 각도: <span id="anv"></span></label><input id="an" type="range" min="4" max="25" value="5"><p id="ant" aria-live="polite"></p></div><p><b>그림 2-2.</b> 아래의 검은 네모 두 개는 카메라이고 빨간 부분은 점이 있을 수 있는 범위입니다. 잘 보이도록 실제보다 크게 그렸습니다.</p>
+<p>같은 거리를 걸어도 멀리 있는 점은 두 시선 사이의 각도가 작습니다. 그래서 먼 벽이 가까운 벽보다 두껍게 나옵니다.</p>
+<div class="ex" id="ex2-diagonal"><h4>예제. 비스듬히 앞을 보고 찍은 거리</h4><div>
+<p>카메라를 걷는 방향에서 옆으로 24도만 돌리고 거리를 촬영했습니다.</p>
+<div class="two"><figure><video controls muted playsinline preload="metadata" src="ex2/diagonal.mp4" style="width:100%"></video><figcaption>앞쪽을 비스듬히 촬영한 영상</figcaption></figure><figure><img src="ex2/diagonal-top.webp" alt="비스듬히 촬영한 영상의 포인트 클라우드를 위에서 본 그림. 왼쪽 건물 모서리가 직각보다 넓게 벌어져 있음" loading="lazy" style="width:100%"><figcaption>위에서 본 포인트 클라우드. 빨간 선은 카메라 경로</figcaption></figure></div>
+<p>왼쪽 가운데에서 긴 선이 꺾이는 부분이 건물 모서리입니다. 실제 각도는 90도인데 약 130도로 계산되었습니다. 이때도 1초에 15장씩 뽑은 사진 120장이 모두 등록되었고 재투영 오차는 0.52픽셀이었습니다.</p>
+</div></div>
+<p>카메라를 옆으로 향하게 들고 찍으면 완성된 3D에서 걷는 방향은 비어 있습니다. 앞쪽에 있는 건물도 필요하면 그 건물 앞을 따라 걸으면서 따로 촬영합니다.</p>
 
-<h3><span class="no">1.3</span>촬영 방법</h3>
-<p><b>평소처럼 앞으로 걸으면서 카메라만 옆으로 향하게 듭니다.</b> 카메라로 정면을 찍으면서 걸으면 정면에 있는 물체를 보는 각도가 거의 변하지 않아서 거리 오차가 커집니다. 가까운 벽은 화면에서 빠르게 지나가기 때문에 천천히 걷는 것이 좋습니다. 한 번 지나가면 한쪽 면만 촬영되므로 반대쪽 면은 돌아오면서 촬영합니다.</p>
-
-<h3><span class="no">1.4</span>화각과 거리</h3>
-<p><b>화각</b>은 카메라로 한 번에 촬영할 수 있는 범위를 각도로 나타낸 것입니다. 폰 카메라의 0.5배, 1배, 2배는 화각이 서로 다르고 그중 0.5배가 가장 넓습니다. 프로그램은 거리를 계산할 때 화각도 함께 추정합니다. 그런데 멀리 있는 벽을 보면서 옆으로만 이동하면 이 추정값이 크게 틀릴 수 있습니다.</p>
+<h3 id="c2-3"><span class="no">2.3</span>화각과 초점거리</h3>
+<p><b>화각</b>은 카메라로 한 번에 촬영할 수 있는 범위를 각도로 나타낸 것입니다. 폰 카메라의 0.5배, 1배, 2배는 화각이 서로 다르고 그중 0.5배가 가장 넓습니다. 화각은 <b>초점거리</b>에 따라 정해집니다. 초점거리는 렌즈 중심에서 이미지 센서까지의 거리이며 길수록 화각이 좁아집니다.</p>
+<p>프로그램은 카메라 위치를 계산할 때 초점거리도 함께 추정합니다. 그런데 멀리 있는 벽을 보면서 옆으로만 이동하면 이 추정값이 크게 틀릴 수 있습니다.</p>
 <div class="lab"><div class="two"><div><svg viewBox="0 0 360 230" role="img" aria-label="카메라 화면에 보이는 벽"><rect width="360" height="230" fill="#dfe6e0"/><rect y="140" width="360" height="90" fill="#c5cfc6"/><rect x="130" y="95" width="100" height="45" fill="#b5654a" stroke="#5b645f" stroke-width="2"/></svg><p class="cap">카메라 화면</p></div><div><svg viewBox="0 0 360 230" role="img" aria-label="위에서 본 카메라와 프로그램이 계산한 벽의 위치"><g id="fdtop"></g></svg><p class="cap">프로그램이 계산한 벽의 위치(위에서 본 모습)</p></div></div>
-<label for="fd">프로그램이 추정한 화각: <span id="fdv"></span></label><input id="fd" type="range" min="50" max="110" value="96"><p id="fdt" aria-live="polite"></p></div><p><b>그림 1-3.</b> 20m 떨어진 벽을 0.5배 렌즈로 촬영한 경우입니다. 카메라 방향은 바꾸지 않고 옆으로만 이동했습니다. 화각을 좁게 추정할수록 벽은 더 멀리 계산되지만 카메라 화면에 보이는 벽의 크기는 변하지 않습니다.</p>
-<p>카메라 방향이 바뀌지 않으면 화각을 잘못 추정해도 장면 전체를 앞뒤로 늘리거나 줄여서 화면과 맞출 수 있습니다. 그래서 프로그램은 추정값이 틀렸다는 사실을 알 수 없습니다. 카메라가 회전해야 추정값이 틀렸는지 알 수 있는 단서가 생깁니다. 아래 실험에서는 벽이 멀수록 카메라가 적게 회전해서 화각을 추정하기가 더 어려웠습니다.</p>
-<div class="ex" id="ex1-lens"><h4>실험. 렌즈와 거리에 따른 오차</h4><div>
-<p>같은 전시실을 옆으로 8m 걸으면서 40장씩 촬영했습니다. 렌즈는 세 가지를 사용했고 벽까지의 거리는 5m, 10m, 20m로 바꿨습니다. 그리고 프로그램이 화각을 추정한 경우와 실제 화각을 입력한 경우를 비교했습니다.</p>
-<div class="scroll"><table><caption>표 1-2. 프로그램이 계산한 벽까지의 거리</caption>
-<tr><th>렌즈</th><th>실제 거리</th><th>화각을 추정한 경우</th><th>화각을 입력한 경우</th></tr>
+<label for="fd">프로그램이 추정한 화각: <span id="fdv"></span></label><input id="fd" type="range" min="50" max="110" value="96"><p id="fdt" aria-live="polite"></p></div><p><b>그림 2-3.</b> 20m 떨어진 벽을 0.5배 렌즈로 촬영한 경우입니다. 화각을 좁게 추정할수록 벽은 더 멀리 있는 것으로 계산되지만 카메라 화면에 보이는 벽의 크기는 변하지 않습니다.</p>
+<p>벽을 정면으로 보면서 이동하면 화각을 잘못 추정해도 장면 전체를 앞뒤로 늘리거나 줄여서 화면과 맞출 수 있습니다. 그래서 프로그램은 추정값이 틀렸다는 사실을 알 수 없습니다.</p>
+<div class="ex" id="ex1-lens"><h4>예제. 렌즈와 거리에 따른 오차</h4><div>
+<p>전시실에서 벽을 따라 8m 걸으면서 40장씩 촬영했습니다. 렌즈 세 가지로 벽까지의 거리를 5m, 10m, 20m로 바꿔 가며 찍고 초점거리를 추정한 경우와 입력한 경우를 비교했습니다. 표의 배수는 어떤 렌즈로 찍었는지를 나타내고 굵은 글씨는 1m 넘게 틀린 값입니다.</p>
+<div class="scroll"><table><caption>표 2-1. 프로그램이 계산한 벽까지의 거리</caption>
+<tr><th>렌즈</th><th>실제 거리</th><th>초점거리를 추정한 경우</th><th>초점거리를 입력한 경우</th></tr>
 <tr><td>0.5배</td><td>5m</td><td>4.97m</td><td>4.99m</td></tr><tr><td></td><td>10m</td><td>9.61m</td><td>10.01m</td></tr><tr><td></td><td>20m</td><td><b>40.97m</b></td><td>20.07m</td></tr>
 <tr><td>1배</td><td>5m</td><td>4.99m</td><td>4.99m</td></tr><tr><td></td><td>10m</td><td><b>8.33m</b></td><td>9.99m</td></tr><tr><td></td><td>20m</td><td><b>25.23m</b></td><td>20.03m</td></tr>
 <tr><td>2배</td><td>5m</td><td>5.03m</td><td>4.99m</td></tr><tr><td></td><td>10m</td><td>10.11m</td><td>9.99m</td></tr><tr><td></td><td>20m</td><td>19.13m</td><td>20.01m</td></tr>
 </table></div>
-<p class="cap2">조건마다 한 번씩 계산한 결과입니다. 다시 촬영하면 값이 달라질 수 있습니다.</p>
+<p class="cap2">다시 촬영하거나 계산하면 값이 조금 달라질 수 있습니다.</p>
 <div class="two keep"><figure><img src="ex1/lens-05x-20m.webp" alt="0.5배 렌즈로 20m 떨어져 찍은 전시실, 가운데에 작게 보임" loading="lazy" style="width:100%"><figcaption>0.5배 렌즈, 20m 거리</figcaption></figure><figure><img src="ex1/lens-05x-5m.webp" alt="0.5배 렌즈로 5m 떨어져 찍은 전시실, 벽이 화면을 거의 채움" loading="lazy" style="width:100%"><figcaption>0.5배 렌즈, 5m 거리</figcaption></figure></div>
-<p>거리가 5m일 때는 세 렌즈 모두 오차가 3cm 이내였습니다. 다만 예제 1에서는 같은 5m 거리에서 11cm의 오차가 생겼으므로 가까운 거리라고 해서 항상 정확한 것은 아닙니다. 거리가 멀어지면 화각을 추정한 경우의 오차가 크게 늘어나기도 했습니다. 실제 화각을 입력한 경우에는 20m 거리에서도 오차가 7cm 이내였습니다.</p>
-<p>화각은 초점거리에 따라 정해집니다. 초점거리는 렌즈 중심에서 이미지 센서까지의 거리이며 길수록 화각이 좁아집니다. 그래서 초점거리를 알고 있다면 프로그램에 직접 입력하는 것이 좋습니다. 이 교재에서는 초점거리를 사진의 긴 변 길이로 나눈 값으로 표시합니다. 예제에 사용한 값은 0.5배 렌즈가 0.45, 1배 렌즈가 0.82, 2배 렌즈가 1.64입니다. 실제 값은 폰마다 조금씩 다릅니다.</p>
+<p>5m 거리에서는 세 렌즈 모두 오차가 3cm 이내였습니다. 초점거리를 추정한 경우에는 거리가 멀어지면서 0.5배와 1배 렌즈의 오차가 크게 늘어났습니다. 초점거리를 입력한 경우에는 20m 거리에서도 오차가 7cm 이내였습니다.</p>
 </div></div>
+<p>그래서 무늬가 많은 벽은 5m 안쪽에서 찍거나 초점거리를 직접 입력하는 것이 좋습니다. 프로그램은 초점거리를 픽셀 단위로 계산하기 때문에 <code>solve.py</code>에는 이 값을 사진의 긴 변 길이로 나눠서 입력합니다. 전시실 영상의 값은 0.5배 렌즈가 0.45, 1배 렌즈가 0.82, 2배 렌즈가 1.64입니다. 이 값은 카메라마다 다르므로 그대로 쓰지 않습니다.</p>
+<p>내 폰의 값을 모르면 같은 렌즈와 같은 화질로 무늬가 많은 벽을 5m 안쪽에서 걸으면서 한 번 찍습니다. 이 영상을 계산했을 때 나오는 초점거리를 멀리서 찍은 영상에 입력합니다. 전시실 영상을 이렇게 계산하면 실제 값인 0.82와 비슷한 0.84가 나옵니다. 아래 명령의 0.84를 내 폰의 값으로 바꿔서 실행합니다.</p>
+<pre><code>python solve.py 내영상.mp4 --focal 0.84</code></pre>
 
-<div class="sum"><b class="t">핵심 정리</b><ul>
-<li>제자리에서 돌면서 찍은 영상으로는 거리를 계산할 수 없습니다.</li>
-<li>멀리 있는 벽을 촬영했다면 초점거리를 직접 입력합니다.</li>
-<li>정면을 찍으면서 걸으면 거리 오차가 커지므로 카메라를 옆으로 향하게 합니다.</li>
-<li>두 시선 사이의 각도가 작거나 물체가 멀리 있으면 거리 오차가 커집니다.</li>
-</ul></div></section>
+<h3 id="c2-4"><span class="no">2.4</span>움직이는 물체 피하기</h3>
+<p>카메라 위치를 계산하려면 <b>움직이지 않는 물체의 특징점</b>이 필요합니다. 자동차와 사람, 날리는 낙엽은 촬영하는 동안 움직이기 때문에 계산을 방해합니다. 안개가 끼면 멀리 있는 물체의 무늬가 흐려져서 특징점을 찾기 어렵습니다.</p>
+<div class="ex" id="ex2-crowd"><h4>예제. 자동차와 사람이 지나가는 거리</h4><div>
+<p>같은 거리를 두 번 촬영했습니다. 첫 번째 영상에는 움직이는 물체가 없습니다. 두 번째 영상에는 안개가 끼어 있고 자동차와 사람이 지나가며 카메라도 손에 든 것처럼 흔들립니다.</p>
+<div class="two"><figure><video controls muted playsinline preload="metadata" src="ex2/plain.mp4" style="width:100%"></video><figcaption>움직이는 물체가 없는 거리</figcaption></figure><figure><video controls muted playsinline preload="metadata" src="ex2/all.mp4" style="width:100%"></video><figcaption>자동차와 사람이 지나가는 거리</figcaption></figure></div>
+<p>두 번째 영상에서도 사진 120장의 위치가 모두 계산되었고 실제 위치와의 차이는 최대 약 3cm였습니다. 움직이지 않는 가게와 나무에서 특징점을 충분히 찾았기 때문입니다. 하지만 완성된 3D에는 문제가 있습니다. 왼쪽은 첫 번째 영상으로 만든 3D이고 오른쪽은 두 번째 영상으로 만든 3D입니다. 오른쪽이 뿌연 것은 안개 때문입니다.</p>
+<div class="two keep"><figure><img src="ex2/path-made.webp" alt="촬영 경로에서 본 길 건너편, 움직이는 물체가 없는 영상으로 만든 3D" loading="lazy" style="width:100%"></figure><figure><img src="ex2/path-crowd.webp" alt="촬영 경로에서 본 길 건너편, 자동차와 사람이 지나가는 영상으로 만든 3D" loading="lazy" style="width:100%"></figure></div><p class="cap2"><b>촬영 경로에서 본 모습.</b> 오른쪽 그림에 지나가던 자동차가 남아 있습니다.</p><div class="two keep"><figure><img src="ex2/right-made.webp" alt="촬영 경로에서 오른쪽으로 돌아본 모습, 움직이는 물체가 없는 영상으로 만든 3D" loading="lazy" style="width:100%"></figure><figure><img src="ex2/right-crowd.webp" alt="촬영 경로에서 오른쪽으로 돌아본 모습, 자동차와 사람이 지나가는 영상으로 만든 3D" loading="lazy" style="width:100%"></figure></div><p class="cap2"><b>같은 자리에서 오른쪽으로 45도 돌아본 모습.</b> 자동차와 벽 앞을 지나던 사람이 멈춘 것처럼 남아 있습니다.</p>
+<p>가우시안 스플래팅은 촬영하는 동안 장면이 변하지 않는다고 가정합니다. 그래서 사진에 찍힌 자동차를 원래 그 자리에 있던 물체처럼 만듭니다.</p>
+</div></div>
+<p>거리를 촬영할 때는 자동차와 사람이 적은 시간을 고르는 것이 좋습니다.</p>
 
-<section id="c2"><h2><span class="no">2장</span>포인트 클라우드 읽기</h2>
-<div class="goal"><b>학습 목표</b><ul>
-<li>위에서 본 그림과 옆에서 본 그림을 함께 읽을 수 있습니다.</li>
-</ul></div>
-<p>카메라 위치를 계산하면 특징점의 3차원 좌표도 함께 구해집니다. 이 점들을 모은 것을 <b>포인트 클라우드</b>라고 합니다. 가우시안 스플래팅은 포인트 클라우드에서 시작해 3D 장면을 학습합니다. 학습에는 시간이 오래 걸리기 때문에 먼저 포인트 클라우드와 카메라 위치를 그림으로 그려서 확인합니다. 왼쪽은 위에서 본 그림이고 오른쪽은 옆에서 본 그림입니다.</p>
-<div class="scroll"><table><caption>표 2-1. 그림에 표시되는 것</caption>
+<h3 id="c2-5"><span class="no">2.5</span>긴 길을 나눠 찍기</h3>
+<p>긴 길을 영상 여러 개로 나눠 찍을 때는 <b>앞 영상의 마지막 부분을 다시 찍으면서 시작합니다.</b> 두 영상에 같은 구간이 있어야 프로그램이 두 카메라 경로를 이을 수 있습니다. 천천히 걸으면서 2m 정도, 시간으로는 2초 넘게 겹치면 됩니다. 겹치지 않으면 어떻게 되는지는 4.5절에서 설명합니다. 모든 영상은 같은 폰과 같은 렌즈, 같은 화질로 찍고 폰을 드는 방향도 바꾸지 않습니다. 계산할 때는 찍은 순서대로 영상을 모두 적습니다.</p>
+<pre><code>python solve.py 첫번째.mp4 두번째.mp4 --out 결과폴더</code></pre>
+<p>두 영상을 잇는 기준은 움직이지 않는 물체입니다. 그래서 겹쳐 찍는 구간에 자동차나 사람만 크게 나오지 않도록 합니다.</p>
+
+<div class="sum"><b class="t">핵심 정리</b><ul><li>제자리에서 돌지 말고 걸으면서 촬영합니다.</li><li>카메라를 옆으로 향하게 들고 천천히 걷습니다.</li><li>멀리 있는 벽을 촬영했다면 초점거리를 직접 입력합니다.</li><li>영상을 나눠 찍을 때는 앞 영상과 2m 정도 겹치게 찍습니다.</li></ul></div></section>
+
+<section id="c3"><h2><span class="no">3장</span>학습 전에 중간 결과 확인하기</h2>
+<div class="goal"><b>학습 목표</b><ul><li>위에서 본 그림과 옆에서 본 그림을 함께 읽을 수 있습니다.</li><li>카메라 경로를 내가 걸은 길과 비교할 수 있습니다.</li><li>네 가지 품질 지표의 뜻을 이해합니다.</li></ul></div>
+
+<h3 id="c3-1"><span class="no">3.1</span>포인트 클라우드 보기</h3>
+<p><code>check.png</code>의 왼쪽 두 그림은 가로축이 같습니다. 벽이 카메라의 위쪽에 그려질 때도 있고 아래쪽에 그려질 때도 있지만 결과에는 차이가 없습니다. 위에서 본 그림만으로는 높이를 알 수 없으므로 높이는 옆에서 본 그림에서 가로 위치가 같은 곳을 찾아 확인합니다. 아래는 1장의 전시실입니다. 위에서 본 그림의 벽은 가는 선 하나지만 옆에서 본 그림에서는 벽돌과 벽에 걸린 그림의 높이까지 볼 수 있습니다.</p>
+<figure><img src="ex1/check-two.webp" alt="전시실의 포인트 클라우드. 왼쪽은 위에서 본 그림, 오른쪽은 옆에서 본 그림" loading="lazy" style="width:100%"><figcaption>왼쪽은 위에서 본 그림이고 오른쪽은 옆에서 본 그림</figcaption></figure><div class="scroll"><table><caption>표 3-1. 그림에 표시되는 것</caption>
 <tr><th>표시</th><th>뜻</th></tr>
 <tr><td>빨간 점</td><td>사진을 찍은 카메라의 위치. 이어진 선은 카메라 경로</td></tr>
 <tr><td>색 있는 작은 점</td><td>여러 사진에서 매칭된 특징점</td></tr>
 <tr><td>빈 곳</td><td>촬영하지 않았거나 가려진 곳, 또는 무늬가 없어서 특징점을 찾지 못한 곳</td></tr>
 </table></div>
+<p>특징점은 무늬가 뚜렷한 곳에서만 나옵니다. 벽이 중간중간 끊겨 보여도 점들이 한 직선 위에 있으면 문제가 없습니다. 점의 모양만으로는 어떤 물체인지 알기 어려우므로 원본 사진과 비교해서 확인합니다.</p>
 
-<h3><span class="no">2.1</span>두 그림을 함께 보는 방법</h3>
-<p><b>두 그림은 가로축이 같습니다.</b> 위에서 본 그림만으로는 높이를 알 수 없습니다. 높이를 확인하려면 옆에서 본 그림에서 가로 위치가 같은 곳을 찾으면 됩니다.</p>
-<div class="ex" id="ex2"><h4>예제 2. 저녁 거리</h4><div>
-<p>코드로 만든 가상의 거리를 8초씩 두 번 촬영했습니다. 1.3절에서 설명한 대로 앞으로 걸으면서 길 건너편 가게를 찍었습니다. 첫 번째 영상에는 움직이는 물체가 없고 카메라도 흔들리지 않습니다. 두 번째 영상에는 안개가 끼어 있고 자동차와 사람이 지나가며 낙엽이 날립니다. 폰을 손에 들고 걷는 것처럼 카메라도 흔들립니다.</p>
-<div class="two"><figure><video controls muted playsinline preload="metadata" src="ex2/plain.mp4" style="width:100%"></video><figcaption>움직이는 물체가 없는 거리 (2.7MB)</figcaption></figure><figure><video controls muted playsinline preload="metadata" src="ex2/all.mp4" style="width:100%"></video><figcaption>자동차와 사람이 지나가는 거리 (2.4MB)</figcaption></figure></div>
-<p>아래 그림은 두 번째 영상에 넣은 요소를 하나씩 추가한 모습입니다. 요소가 잘 보이도록 카메라를 걷는 방향으로 돌렸기 때문에 위 영상에는 나오지 않는 불이 난 가게와 하늘의 구름도 보입니다. 마지막 그림에는 자동차에 모션 블러를 적용했습니다. 모션 블러는 빠르게 움직이는 물체가 사진에 흐릿하게 찍히는 현상입니다.</p>
-<figure><img src="ex2/elements.webp" alt="같은 위치에서 본 거리 그림 아홉 장. 요소를 하나씩 추가한 모습" loading="lazy" style="width:100%"></figure>
-<p class="cap2">첫째 줄: 기본 장면, 안개, 구름<br>둘째 줄: 가로등과 간판 조명, 화재, 자동차<br>셋째 줄: 사람, 낙엽, 모션 블러를 적용한 자동차</p>
-<p>카메라 위치를 계산하려면 <b>움직이지 않는 물체의 특징점</b>이 필요합니다. 자동차와 사람, 낙엽은 촬영하는 동안 움직이기 때문에 계산을 방해합니다. 안개가 끼면 멀리 있는 물체의 무늬가 흐려져서 특징점을 찾기 어렵습니다.</p>
-<p><b>카메라를 앞쪽으로 돌리면 어떻게 될까요?</b> 움직이는 물체가 없는 거리를 같은 경로로 걸으면서 카메라 방향만 바꿔 보았습니다. 이번에는 카메라가 걷는 방향에서 옆으로 24도만 돌아가 있습니다.</p>
-<div class="two"><figure><video controls muted playsinline preload="metadata" src="ex2/diagonal.mp4" style="width:100%"></video><figcaption>앞쪽을 비스듬히 촬영한 영상 (3.7MB)</figcaption></figure><figure><img src="ex2/diagonal-top.webp" alt="비스듬히 촬영한 영상의 포인트 클라우드를 위에서 본 그림. 왼쪽 건물 모서리가 직각보다 넓게 벌어져 있음" loading="lazy" style="width:100%"><figcaption>위에서 본 포인트 클라우드. 빨간 선은 카메라 경로</figcaption></figure></div>
-<p>왼쪽 가운데에서 긴 선이 꺾이는 부분이 건물 모서리입니다. 실제 각도는 90도인데 약 130도로 계산되었습니다. 프로그램이 화각을 실제보다 훨씬 넓게 추정했기 때문입니다. 1.4절에서 설명한 것처럼 카메라 방향이 바뀌지 않으면 이런 오차가 생기기 쉽습니다. 이렇게 비스듬히 촬영하면 벽까지의 거리뿐만 아니라 모서리 각도까지 잘못 계산됩니다.</p>
-<p>그런데 사진 120장의 카메라 위치가 모두 계산되었고 재투영 오차도 0.52픽셀로 작습니다. 재투영 오차는 계산한 점을 사진에 다시 투영했을 때 원래 위치와 떨어진 거리입니다. 이 두 값만 보면 계산이 잘된 것처럼 보입니다. 하지만 한 점을 본 시선 사이의 각도인 삼각측량 각도는 7도로 예제 1의 20도보다 훨씬 작습니다. 이 값들을 읽는 방법은 5장에서 설명합니다.</p>
-<p><b>카메라를 옆으로 돌리면 괜찮을까요?</b> 이번에는 길 건너편을 똑바로 찍은 첫 번째 영상으로 계산했습니다. 왼쪽은 프로그램이 초점거리를 추정한 결과이고 오른쪽은 실제 초점거리를 입력한 결과입니다. 두 그림 모두 위에서 내려다본 포인트 클라우드이고 축척은 같습니다. 빨간 선은 카메라 경로입니다.</p>
-<div class="two keep"><figure><img src="ex2/side-guess.webp" alt="초점거리를 추정한 포인트 클라우드를 위에서 본 그림. 길 건너편 건물이 카메라 경로 가까이에 있음" loading="lazy" style="width:100%"><figcaption>초점거리를 추정한 결과</figcaption></figure><figure><img src="ex2/side-given.webp" alt="초점거리를 입력한 포인트 클라우드를 위에서 본 그림. 길 건너편 건물이 카메라 경로에서 두 배 넘게 멀리 있음" loading="lazy" style="width:100%"><figcaption>초점거리를 입력한 결과</figcaption></figure></div>
-<div class="scroll"><table><caption>표 2-2. 초점거리에 따른 계산 결과</caption><tr><th></th><th>추정한 경우</th><th>입력한 경우</th><th>실제</th></tr>
-<tr><td>초점거리(사진의 긴 변 길이로 나눈 값)</td><td>0.31</td><td>0.73</td><td>0.73</td></tr>
-<tr><td>길 건너편 건물까지의 거리</td><td>약 4.8m</td><td>약 11.3m</td><td>11.1~11.5m</td></tr>
-<tr><td>위치가 계산된 사진</td><td>120장 중 120장</td><td>120장 중 120장</td><td></td></tr>
-<tr><td>재투영 오차</td><td>0.44픽셀</td><td>0.46픽셀</td><td></td></tr>
-<tr><td>삼각측량 각도</td><td>약 12도</td><td>약 10도</td><td></td></tr></table></div>
-<p class="cap2">영상만으로는 실제 크기를 알 수 없기 때문에 두 결과 모두 카메라가 실제로 이동한 거리에 맞춰 크기를 조정했습니다. 건물까지의 거리는 점이 가장 많이 모인 곳을 기준으로 쟀습니다.</p>
-<p>프로그램이 초점거리를 실제보다 짧게, 즉 화각을 넓게 추정해서 건물이 실제보다 가깝게 계산되었습니다. 이 영상처럼 건물 정면을 똑바로 향해 찍으면 초점거리를 잘못 추정해도 건물 모서리는 직각으로 나옵니다. 그래서 모양만 보고는 틀린 것을 알아채기 어렵습니다.</p>
-<p>재투영 오차는 두 결과가 거의 같고 삼각측량 각도는 오히려 틀린 쪽이 더 큽니다. 이 값들만으로는 어느 쪽이 맞는지 알 수 없습니다. 이럴 때는 걸은 거리와 도로 폭처럼 방향이 다른 두 길이를 실제와 비교합니다. 걸은 거리에 맞춰 크기를 조정했을 때 도로 폭도 실제와 비슷해야 올바른 결과입니다. 초점거리를 알고 있다면 처음부터 입력하는 것이 좋습니다.</p>
-<p><b>초점거리를 입력한 결과로 3D를 만들었습니다.</b> 왼쪽이 원본이고 오른쪽이 영상으로 만든 3D입니다.</p>
-<div class="two keep"><figure><img src="ex2/path-original.webp" alt="촬영 경로에서 본 길 건너편, 원본" loading="lazy" style="width:100%"></figure><figure><img src="ex2/path-made.webp" alt="촬영 경로에서 본 길 건너편, 영상으로 만든 3D" loading="lazy" style="width:100%"></figure></div><p class="cap2"><b>촬영 경로에서 본 모습.</b> 간판의 글자와 진열대의 물건까지 원본과 거의 같습니다.</p><div class="two keep"><figure><img src="ex2/right-original.webp" alt="촬영 경로에서 오른쪽으로 돌아본 모습, 원본" loading="lazy" style="width:100%"></figure><figure><img src="ex2/right-made.webp" alt="촬영 경로에서 오른쪽으로 돌아본 모습, 영상으로 만든 3D" loading="lazy" style="width:100%"></figure></div><p class="cap2"><b>같은 자리에서 오른쪽으로 45도 돌아본 모습.</b> 영상에 나온 곳까지만 만들어졌고 그 너머는 비어 있습니다.</p><div class="two keep"><figure><img src="ex2/above-original.webp" alt="길 위에서 내려다본 모습, 원본" loading="lazy" style="width:100%"></figure><figure><img src="ex2/above-made.webp" alt="길 위에서 내려다본 모습, 영상으로 만든 3D" loading="lazy" style="width:100%"></figure></div><p class="cap2"><b>높이 16m에서 내려다본 모습.</b> 건물 앞면은 알아볼 수 있지만 창문과 나무가 뭉개졌습니다. 사람 눈높이에서만 찍어서 위에서 본 모습이 영상에 없기 때문입니다. 도로는 대부분 비어 있습니다. 카메라가 길 건너편을 향하고 있어서 가까운 도로가 거의 찍히지 않았습니다.</p>
-<p>카메라를 옆으로 돌리고 걸으면 카메라가 바라본 쪽은 잘 만들어집니다. 길을 더 길게 만들려면 더 멀리까지 걷고 길 양쪽을 모두 만들려면 반대쪽을 보면서 한 번 더 걸어야 합니다.</p>
-<p><a href="ex2/3d.html?noanim"><b>3D 직접 둘러보기</b></a>(5.8MB) · <a href="ex2/side-iphone.spz" download>아이폰용 3D 파일 받기</a>(SPZ, 2.0MB)</p>
-<p><b>자동차와 사람이 지나가면 어떻게 될까요?</b> 두 번째 영상에도 실제 초점거리를 입력하고 같은 방법으로 3D를 만들었습니다. 왼쪽은 움직이는 물체가 없는 영상으로 만든 3D이고 오른쪽은 자동차와 사람이 지나가는 영상으로 만든 3D입니다. 오른쪽이 뿌연 것은 영상에 안개가 끼어 있기 때문입니다.</p>
-<div class="two keep"><figure><img src="ex2/path-made.webp" alt="촬영 경로에서 본 길 건너편, 움직이는 물체가 없는 영상으로 만든 3D" loading="lazy" style="width:100%"></figure><figure><img src="ex2/path-crowd.webp" alt="촬영 경로에서 본 길 건너편, 자동차와 사람이 지나가는 영상으로 만든 3D" loading="lazy" style="width:100%"></figure></div><p class="cap2"><b>촬영 경로에서 본 모습.</b> 가게는 두 결과가 비슷하지만 오른쪽 그림에는 지나가던 자동차가 남아 있습니다.</p>
-<div class="two keep"><figure><img src="ex2/right-made.webp" alt="촬영 경로에서 오른쪽으로 돌아본 모습, 움직이는 물체가 없는 영상으로 만든 3D" loading="lazy" style="width:100%"></figure><figure><img src="ex2/right-crowd.webp" alt="촬영 경로에서 오른쪽으로 돌아본 모습, 자동차와 사람이 지나가는 영상으로 만든 3D" loading="lazy" style="width:100%"></figure></div><p class="cap2"><b>같은 자리에서 오른쪽으로 45도 돌아본 모습.</b> 오른쪽 그림에는 자동차와 벽 앞을 지나던 사람이 멈춘 것처럼 남아 있습니다.</p>
-<p>카메라 위치는 두 번째 영상에서도 잘 계산되었습니다. 사진 120장의 위치가 모두 계산되었고 실제 위치와의 차이는 가장 큰 사진에서도 약 3cm였습니다. 움직이지 않는 가게와 나무에서 특징점을 충분히 찾았기 때문입니다. 재투영 오차는 0.96픽셀로 첫 번째 영상의 0.46픽셀보다 큽니다. 하지만 카메라 위치는 거의 맞았으므로 이 값이 조금 크다고 해서 바로 실패로 볼 필요는 없습니다.</p>
-<p>그런데 가우시안 스플래팅은 촬영하는 동안 장면이 변하지 않는다고 가정합니다. 그래서 사진에 찍힌 자동차를 원래 그 자리에 있던 물체처럼 만듭니다. 카메라 위치가 맞아도 3D에는 이런 흔적이 남을 수 있습니다. 거리를 촬영할 때는 자동차와 사람이 적은 시간을 고르는 것이 좋습니다.</p>
-</div></div>
-
-<div class="sum"><b class="t">핵심 정리</b><ul>
-<li>포인트 클라우드에서 비어 있는 곳은 찍지 않았거나 특징점을 찾지 못한 곳입니다. 실제로는 벽이 있을 수도 있습니다.</li>
-<li>높이는 포인트 클라우드를 옆에서 본 그림에서 확인합니다.</li>
-</ul></div></section>
-
-<section id="c3"><h2><span class="no">3장</span>카메라 경로 확인하기</h2>
-<div class="goal"><b>학습 목표</b><ul>
-<li>카메라 경로가 끊긴 경우와 일부가 빠진 경우, 경로에서 벗어난 경우를 구별할 수 있습니다.</li>
-</ul></div>
-<p>가장 먼저 카메라 경로를 확인합니다. 어디를 어떻게 걸었는지는 촬영한 사람이 가장 잘 알기 때문에 잘못된 부분을 쉽게 찾을 수 있습니다. 카메라 위치가 틀리면 그 사진으로 계산한 벽의 위치도 틀립니다.</p>
-<p>연속으로 찍은 두 사진의 위치가 멀리 떨어져 있으면 경로가 끊긴 것입니다. 카메라 위치가 잘못 계산되었을 때 나타납니다. 경로 중간이 비어 있으면 그 구간의 사진은 카메라 위치를 계산하지 못한 것입니다. 사진 몇 장만 경로에서 벗어나 있다면 그 사진에서 찾은 특징점이 부족했을 가능성이 큽니다.</p>
-<div class="ex" id="ex3"><h4>예제 3. 흰 벽이 있는 학교 복도</h4><div>
-<p>코드로 만든 가상의 학교 복도를 약 9.5m 걸으면서 옆을 8초 동안 촬영했습니다. 가운데에는 아무 무늬도 없는 흰 벽이 있습니다.</p>
-<figure><video controls muted playsinline preload="metadata" src="ex3/hall.mp4" style="width:100%"></video><figcaption>흰 벽 앞을 지나는 영상 (0.2MB)</figcaption></figure>
-<p>아래 그래프의 가로축은 시간이고 세로축은 처음 위치에서 앞으로 이동한 거리입니다. 회색 선은 실제로 걸은 거리이고 빨간 점은 계산한 카메라 위치입니다. 점 하나가 사진 한 장입니다. 0m보다 아래는 처음 위치보다 뒤쪽이라는 뜻입니다.</p>
-<figure><img src="ex3/path.svg" alt="시간에 따른 걸은 거리 그래프. 계산한 위치가 2.2초부터 5.4초까지 비어 있고 그 뒤에는 출발한 곳보다 뒤쪽에서 다시 시작함" loading="lazy" style="width:100%;max-width:440px"></figure>
-<p><b>빈 구간이 있습니다.</b> 2.2초부터 5.4초까지는 화면이 거의 흰 벽으로 채워져서 특징점을 거의 찾지 못했습니다. 이 구간의 사진 48장은 카메라 위치가 계산되지 않았습니다.</p>
-<p><b>경로도 끊겼습니다.</b> 흰 벽을 지난 뒤에는 실제로 처음 위치에서 6.5m 앞에 있어야 합니다. 그런데 계산 결과에서는 처음 위치보다 1.5m 뒤에 있습니다. 흰 벽의 앞과 뒤에는 똑같이 생긴 문이 있습니다. 두 구간을 이어 줄 사진이 없는 상태에서 프로그램이 두 문을 같은 문으로 잘못 인식했기 때문에 뒤쪽 구간이 앞쪽 구간에 겹쳐졌습니다. 이런 착각은 5장에서 자세히 다룹니다.</p>
-<p>계산된 사진의 재투영 오차는 0.62픽셀로 작지만 경로는 틀렸습니다. 예제 2는 실제 초점거리를 입력해서 바로잡았지만 이 복도는 초점거리를 입력해도 나아지지 않았습니다. 흰 벽을 찍은 사진에 특징점이 없는 것은 그대로이기 때문입니다. 이런 곳에서는 흰 벽과 함께 문이나 게시판이 계속 화면에 나오도록 뒤로 물러나서 찍거나 벽에 서로 다른 무늬의 종이를 여러 장 붙이고 다시 촬영합니다.</p>
-</div></div>
-
-<div class="sum"><b class="t">핵심 정리</b><ul>
-<li>카메라 경로는 위에서 본 그림과 옆에서 본 그림에서 모두 확인합니다.</li>
-<li>경로가 여러 번 끊겼다면 학습하지 않습니다. 마지막 몇 장만 벗어났다면 그대로 진행해도 됩니다.</li>
-</ul></div></section>
-
-<section id="c4"><h2><span class="no">4장</span>벽이 두껍게 보이는 이유</h2>
-<div class="goal"><b>학습 목표</b><ul>
-<li>벽이 두껍게 보이는 원인을 구별할 수 있습니다.</li>
-</ul></div>
-<p>수직으로 서 있는 벽을 위에서 보면 가는 선으로 보입니다. 하지만 벽이 두껍게 보인다고 해서 항상 잘못된 것은 아닙니다.</p>
-<div class="scroll"><table><caption>표 4-1. 벽이 두껍게 보이는 원인</caption>
-<tr><th>원인</th><th>확인 방법</th><th>문제 여부</th></tr>
-<tr><td>간판이나 처마처럼 튀어나온 부분이 겹쳐 보임</td><td>옆에서 본 그림에서 가로 위치가 같은 곳에 높은 구조물이 있음</td><td>문제 없음</td></tr>
-<tr><td>내려다보는 방향이 기울어짐</td><td>카메라를 위나 아래로 기울여 촬영했고 벽 전체가 고르게 두꺼움</td><td>문제 없음</td></tr>
-<tr><td>거리가 멀어서 오차가 커짐</td><td>카메라 경로에서 멀리 떨어져 있음</td><td>배경이라면 문제 없음</td></tr>
-<tr><td>카메라 위치가 잘못 계산됨</td><td>카메라 경로가 끊겼거나 같은 벽이 두 겹으로 보임</td><td>문제 있음</td></tr>
+<h3 id="c3-2"><span class="no">3.2</span>카메라 경로 보기</h3>
+<p>카메라 경로를 가장 먼저 확인합니다. 어디를 어떻게 걸었는지는 촬영한 사람이 가장 잘 알기 때문에 잘못된 부분을 쉽게 찾을 수 있습니다.</p>
+<div class="scroll"><table><caption>표 3-2. 카메라 경로에서 보이는 이상</caption>
+<tr><th>그림</th><th>뜻</th></tr>
+<tr><td>중간이 비어 있음</td><td>그 구간의 사진은 카메라 위치를 계산하지 못함</td></tr>
+<tr><td>ORDER 그림의 점이 갑자기 뛰거나 떨어짐</td><td>카메라 위치가 잘못 계산됨</td></tr>
+<tr><td>점 여러 개가 한곳에 뭉쳐 있음</td><td>그 구간에서 걸은 거리를 계산하지 못함</td></tr>
+<tr><td>곧은 벽과 경로가 둥글게 휨</td><td>제자리에서 돌면서 찍었거나(2.1절) 초점거리가 틀림</td></tr>
+<tr><td>사진 몇 장만 경로에서 벗어남</td><td>그 사진에서 찾은 특징점이 부족했을 가능성이 큼</td></tr>
 </table></div>
-<div class="ex" id="ex4"><h4>예제 4. 길 건너의 높은 건물</h4><div>
-<p>코드로 만든 가상의 8층 건물 두 채를 길 건너에서 8초 동안 촬영했습니다. 카메라를 20도 위로 들고 옆으로 걸었습니다. 1층은 가게이고 2층부터는 층마다 발코니가 있습니다. 발코니는 벽에서 1.3m 튀어나와 있습니다.</p>
-<figure><video controls muted playsinline preload="metadata" src="ex4/tower.mp4" style="width:100%"></video><figcaption>길 건너에서 올려다본 건물 (1.2MB)</figcaption></figure>
-<p>아래 두 그림은 같은 포인트 클라우드를 위에서 본 모습입니다. 벽에서 30cm 넘게 튀어나온 점은 주황색으로 칠했습니다. 빨간 선은 카메라 경로입니다.</p>
-<div class="two keep"><figure><img src="ex4/top-tilted.webp" alt="기울어진 방향으로 내려다본 포인트 클라우드. 벽이 6m 넘게 두꺼워 보임" loading="lazy" style="width:100%"><figcaption>카메라 방향을 기준으로 내려다본 그림</figcaption></figure><figure><img src="ex4/top-level.webp" alt="똑바로 위에서 내려다본 포인트 클라우드. 벽은 가는 선이고 발코니가 앞으로 튀어나와 있음" loading="lazy" style="width:100%"><figcaption>똑바로 위에서 내려다본 그림</figcaption></figure></div>
-<p><b>왼쪽 그림의 벽은 두께가 약 6m로 보입니다.</b> 한쪽 방향만 보고 찍은 영상만으로는 어느 쪽이 위인지 알기 어려워서 그림을 그리는 프로그램이 카메라의 위쪽을 실제 위쪽으로 가정했습니다. 카메라를 20도 위로 들고 찍었기 때문에 내려다보는 방향도 20도 기울어졌고 벽의 앞면이 펼쳐져 보입니다. 오른쪽 그림은 실제 카메라 방향에 맞춰 바로잡은 것이고 벽이 가는 선으로 보입니다. 직접 찍은 영상이라면 3D 뷰어에서 방향을 돌려 벽이 가는 선이 되는지 확인합니다.</p>
-<p><b>오른쪽 그림에서 벽 앞에 모인 주황색 점은 발코니입니다.</b> 건물 옆에 서서 벽을 옆면에서 본 아래 그림에서는 더 분명합니다. 영상에 나온 2층부터 6층까지 발코니 다섯 개가 같은 간격으로 튀어나와 있습니다.</p>
-<figure><img src="ex4/side.webp" alt="벽을 옆면에서 본 포인트 클라우드. 벽은 곧은 세로선이고 발코니 다섯 개가 같은 간격으로 튀어나와 있음" loading="lazy" style="width:100%;max-width:300px"><figcaption>벽을 옆면에서 본 그림. 위쪽이 건물의 위이고 오른쪽이 카메라가 있는 쪽</figcaption></figure>
-<p>벽이 두껍게 보였지만 카메라 위치는 실제와 3cm 이내로 맞았습니다. 벽이 두껍게 보인다고 바로 다시 촬영하지 말고 내려다보는 방향이 기울어지지 않았는지, 벽에서 튀어나온 물체가 있는지 먼저 확인합니다.</p>
-</div></div>
-<p>특징점은 무늬가 뚜렷한 곳에서만 나옵니다. 따라서 벽이 중간중간 끊겨 보여도 점들이 한 직선 위에 있으면 문제가 없습니다. 점의 모양만으로는 어떤 물체인지 알기 어려우므로 원본 사진과 비교해서 확인합니다.</p>
+<p>위에서 본 그림만 보면 놓치기 쉬운 문제가 있습니다. 앞으로 갔다가 뒤로 돌아간 경로는 위에서 보면 겹쳐서 곧은 선으로 보입니다. 그래서 사진 순서대로 그린 ORDER 그림도 함께 확인합니다. 한 방향으로 멈추지 않고 걸었다면 점이 끊기지 않고 올라가야 합니다. 갔다가 되돌아오면서 찍었다면 끝까지 올라간 뒤 서서히 내려와야 합니다. 영상을 나눠 찍었다면 겹쳐 찍은 만큼만 내려갔다가 다시 올라갑니다.</p>
+<div class="two keep"><figure><img src="ex5/order-bad.webp" alt="ORDER 그림. 점이 올라가다가 갑자기 아래로 떨어지기를 두 번 반복함" loading="lazy" style="width:100%"><figcaption>잘못 계산된 경로. 두 번 갑자기 떨어짐</figcaption></figure><figure><img src="ex5/order-good.webp" alt="ORDER 그림. 점이 끊기지 않고 곧게 올라감" loading="lazy" style="width:100%"><figcaption>제대로 계산된 경로</figcaption></figure></div>
+<p>두 그림은 같은 영상을 다르게 계산한 결과입니다. 자세한 내용은 4.2절에서 설명합니다.</p>
 
-<div class="sum"><b class="t">핵심 정리</b><ul>
-<li>벽이 두껍게 보이면 먼저 옆에서 본 그림에서 높이를 확인합니다.</li>
-<li>일부가 비어 있는 벽보다 두 겹으로 보이는 벽이 더 심각한 문제입니다.</li>
-</ul></div></section>
-
-<section id="c5"><h2><span class="no">5장</span>품질 지표 읽기</h2>
-<div class="goal"><b>학습 목표</b><ul>
-<li>네 가지 품질 지표의 의미를 이해합니다.</li>
-<li>지표보다 카메라 경로를 먼저 확인해야 하는 이유를 이해합니다.</li>
-</ul></div>
-<div class="scroll"><table><caption>표 5-1. 품질 지표</caption>
+<h3 id="c3-3"><span class="no">3.3</span>네 가지 품질 지표</h3>
+<div class="scroll"><table><caption>표 3-3. 품질 지표</caption>
 <tr><th>지표</th><th>의미</th><th>개선 방법</th></tr>
 <tr><td>등록된 사진 수</td><td>카메라 위치가 계산된 사진의 수. 많을수록 좋음</td><td>천천히 걸으면서 사진이 더 많이 겹치게 촬영</td></tr>
 <tr><td>사진당 점 개수</td><td>포인트 클라우드의 점 개수를 사진 수로 나눈 값. 많을수록 좋음</td><td>밝은 곳에서 무늬가 많은 물체를 포함해 촬영</td></tr>
-<tr><td>재투영 오차</td><td>계산한 3차원 점을 사진에 다시 투영했을 때 원래 특징점과 떨어진 거리(픽셀). 작을수록 좋음</td><td>흔들림을 줄이고 사람이 적을 때 촬영</td></tr>
-<tr><td>삼각측량 각도</td><td>서로 다른 카메라 위치에서 한 점을 본 시선 사이의 각도. 클수록 좋음</td><td>카메라를 옆으로 돌려 촬영</td></tr>
+<tr><td>재투영 오차</td><td>계산한 3차원 점을 사진 위에 다시 표시했을 때 원래 특징점과 떨어진 거리(픽셀). 작을수록 좋음</td><td>흔들림을 줄이고 사람이 적을 때 촬영</td></tr>
+<tr><td>삼각측량 각도</td><td>서로 다른 카메라 위치에서 한 점을 본 시선 사이의 각도. 클수록 좋음</td><td>걷는 방향이 아니라 옆쪽을 향해 촬영</td></tr>
 </table></div>
-<p>비슷한 문이나 기둥이 반복되는 곳에서는 프로그램이 서로 다른 장소를 같은 장소로 잘못 인식할 수 있습니다. 이런 경우에도 네 가지 지표는 좋게 나올 때가 있습니다. 그래서 지표보다 카메라 경로를 먼저 확인해야 합니다.</p>
-<div class="ex" id="ex5"><h4>예제 5. 똑같은 교실이 이어지는 복도</h4><div>
-<p>이번 복도에는 문과 게시판, 게시물까지 똑같은 교실 세 개가 이어져 있습니다. 약 19m를 걸으면서 옆을 8초 동안 촬영했습니다.</p>
-<figure><video controls muted playsinline preload="metadata" src="ex5/doors.mp4" style="width:100%"></video><figcaption>똑같은 교실 앞을 지나는 영상 (0.5MB)</figcaption></figure>
-<p>그래프를 읽는 방법은 예제 3과 같습니다. 첫 번째 그래프는 모든 사진을 서로 비교해서 계산한 결과이고 두 번째 그래프는 촬영한 순서가 가까운 사진끼리만 비교해서 다시 계산한 결과입니다. 두 번째 그래프에서는 빨간 점이 실제로 걸은 거리와 일치해서 회색 선이 가려졌습니다.</p>
+<p>몇 이상이면 좋다고 정할 수 있는 기준은 없습니다. 이 교재의 예제에서 카메라 위치가 제대로 계산된 결과의 재투영 오차는 0.27~0.96픽셀입니다. 그런데 카메라 위치가 틀린 결과의 재투영 오차도 0.33~0.89픽셀로 이 범위 안에 있습니다.</p>
+<p>즉 지표가 좋다고 해서 카메라 위치가 맞는 것은 아닙니다. 재투영 오차는 계산한 점과 사진이 서로 맞는지만 나타냅니다. 제자리에서 돌면서 찍은 2.1절의 영상처럼 잘못된 답도 사진과는 잘 맞을 수 있습니다. 반대로 움직이는 물체가 많은 영상에서는 재투영 오차가 조금 커도 카메라 위치가 맞을 때가 있습니다.</p>
+<p>그래서 지표는 결과가 맞는지 판단할 때보다 다음 촬영에서 무엇을 개선할지 찾을 때 활용합니다.</p>
+
+<div class="sum"><b class="t">핵심 정리</b><ul><li>카메라 경로가 내가 걸은 길과 같은지 가장 먼저 확인합니다.</li><li>높이는 옆에서 본 그림에서, 순서는 ORDER 그림에서 확인합니다.</li><li>지표가 좋아도 카메라 경로가 다르면 그 결과를 사용하지 않습니다.</li></ul></div></section>
+
+<section id="c4"><h2><span class="no">4장</span>잘못된 결과의 원인 찾기</h2>
+<div class="goal"><b>학습 목표</b><ul><li>그림에 이상한 부분이 보일 때 원인을 찾을 수 있습니다.</li><li>다시 계산하면 되는 경우와 다시 촬영해야 하는 경우를 구별할 수 있습니다.</li></ul></div>
+<div class="scroll"><table><caption>표 4-1. 증상으로 찾아보기</caption>
+<tr><th>증상</th><th>원인</th><th>해결</th><th>절</th></tr>
+<tr><td>카메라 경로 중간이 비어 있음</td><td>무늬가 없는 벽</td><td>다시 촬영</td><td><a href="#c4-1">4.1</a></td></tr>
+<tr><td>ORDER 그림에서 뒤로 돌아감</td><td>똑같은 문이나 기둥이 반복됨</td><td>다시 계산</td><td><a href="#c4-2">4.2</a></td></tr>
+<tr><td>곧은 벽과 경로가 둥글게 휨</td><td>제자리에서 돌면서 촬영했거나 잘못 추정한 초점거리</td><td>돌았다면 걸으면서 다시 촬영, 걸었다면 다시 계산</td><td><a href="#c2-1">2.1</a>, <a href="#c4-4">4.4</a></td></tr>
+<tr><td>벽이 두꺼움</td><td>튀어나온 구조물, 기울어진 카메라</td><td>대부분 그대로 학습</td><td><a href="#c4-3">4.3</a></td></tr>
+<tr><td>도로 폭이나 방 크기가 실제와 다름</td><td>잘못 추정한 초점거리</td><td>다시 계산</td><td><a href="#c4-4">4.4</a></td></tr>
+<tr><td>두 번째 영상의 카메라가 한곳에 뭉치거나 첫 번째 영상과 겹침</td><td>겹치지 않은 두 영상</td><td>사이를 더 촬영</td><td><a href="#c4-5">4.5</a></td></tr>
+</table></div>
+<p>이 장의 예제 영상은 모두 가상 공간에서 촬영했기 때문에 카메라의 실제 위치를 알고 있습니다. 그래서 계산한 위치를 실제 위치와 비교할 수 있습니다. 그림과 표는 1초에 15장씩 뽑아 계산한 결과입니다. 명령에 <code>--fps 15</code>가 없으면 1초에 5장씩 뽑습니다. 직접 실행하면 숫자와 그림이 조금 다르게 나올 수 있습니다. 같은 영상도 계산할 때마다 결과가 조금씩 달라지고 위치를 찾지 못한 구간이 있으면 차이가 더 커집니다.</p>
+
+<h3 id="c4-1"><span class="no">4.1</span>경로가 끊긴 경우: 무늬 없는 벽이 있는 복도</h3>
+<div id="ex3"></div><p>학교 복도를 약 9.5m 걸으면서 옆을 8초 동안 촬영했습니다. 가운데에는 무늬가 없는 벽이 있고 창문으로 들어온 햇빛만 비칩니다.</p>
+<figure><video controls muted playsinline preload="metadata" src="ex3/hall.mp4" style="width:100%"></video><figcaption>무늬 없는 벽 앞을 지나는 영상</figcaption></figure>
+<p>아래 그래프의 가로축은 시간이고 세로축은 처음 위치에서 앞으로 이동한 거리입니다. 회색 선은 실제로 걸은 거리이고 빨간 점은 계산한 카메라 위치입니다. 점 하나가 사진 한 장입니다.</p>
+<figure><img src="ex3/path.svg" alt="시간에 따른 걸은 거리 그래프. 계산한 위치가 2.2초부터 5.4초까지 비어 있고 그 뒤에는 출발한 곳보다 뒤쪽에서 다시 시작함" loading="lazy" style="width:100%;max-width:440px"></figure>
+<p><b>그래프에서 2.2초부터 5.4초까지는 비어 있습니다.</b> 화면이 거의 벽으로만 채워져서 특징점을 거의 찾지 못했기 때문입니다. 이 구간의 사진은 카메라 위치가 계산되지 않았습니다.</p>
+<p><b>빈 구간의 뒤쪽도 틀렸습니다.</b> 벽을 지난 뒤에는 처음 위치에서 6.5m 앞에 있어야 하는데 1.5m 뒤에 있는 것으로 나왔습니다. 벽의 앞과 뒤에는 똑같이 생긴 문이 있습니다. 두 구간을 이어 줄 사진이 없어서 프로그램이 두 문을 같은 문으로 잘못 인식했습니다. 그런데도 등록된 사진의 재투영 오차는 0.62픽셀로 작습니다.</p>
+<p><b>해결.</b> 다시 촬영해야 합니다. 벽만 찍힌 사진에는 특징점이 없으므로 다시 계산해도 나아지지 않습니다. 무늬가 없는 구간을 앞뒤와 겹치게 다시 찍되 문이나 게시판이 계속 화면에 나오도록 벽에서 뒤로 물러나거나 벽에 서로 다른 무늬의 종이를 여러 장 붙입니다.</p>
+
+<h3 id="c4-2"><span class="no">4.2</span>서로 다른 곳이 겹친 경우: 똑같은 교실이 이어지는 복도</h3>
+<div id="ex5"></div><p>이번 복도에는 문과 게시판, 게시물까지 똑같은 교실 세 개가 이어져 있습니다. 약 19m를 걸으면서 옆을 8초 동안 촬영했습니다.</p>
+<figure><video controls muted playsinline preload="metadata" src="ex5/doors.mp4" style="width:100%"></video><figcaption>똑같은 교실 앞을 지나는 영상</figcaption></figure>
+<p>프로그램은 보통 모든 사진을 서로 비교합니다. 왼쪽이 그 결과입니다. 빨간 점이 6.4m까지 갔다가 뒤로 돌아가기를 두 번 반복합니다. 교실 세 개를 한 교실로 잘못 인식해서 세 구간의 카메라 위치를 겹쳐 놓았기 때문입니다.</p>
 <div class="two"><figure><img src="ex5/path-all.svg" alt="시간에 따른 걸은 거리 그래프. 교실 하나를 지날 때마다 계산한 위치가 뒤로 돌아감" loading="lazy" style="width:100%"></figure><figure><img src="ex5/path-near.svg" alt="시간에 따른 걸은 거리 그래프. 계산한 위치가 실제와 일치함" loading="lazy" style="width:100%"></figure></div>
-<p>첫 번째 그래프에서는 빨간 점이 6.4m까지 갔다가 뒤로 돌아가기를 두 번 반복합니다. 프로그램이 교실 세 개를 한 교실로 잘못 인식해서 세 구간의 카메라 위치를 겹쳐 놓았기 때문입니다.</p>
-<div class="scroll"><table><caption>표 5-2. 두 결과의 품질 지표</caption><tr><th></th><th>모든 사진끼리 비교</th><th>가까운 사진끼리만 비교</th></tr>
+<p>오른쪽은 촬영한 순서가 가까운 사진끼리만 비교해서 다시 계산한 결과입니다. 빨간 점이 실제로 걸은 거리와 일치해서 회색 선이 가려졌습니다.</p>
+<div class="scroll"><table><caption>표 4-2. 두 결과의 품질 지표</caption><tr><th></th><th>모든 사진끼리 비교</th><th>가까운 사진끼리만 비교</th></tr>
 <tr><td>등록된 사진 수</td><td>120장 중 120장</td><td>120장 중 120장</td></tr>
 <tr><td>재투영 오차</td><td>0.69픽셀</td><td>0.57픽셀</td></tr>
 <tr><td>사진당 점 개수</td><td>17개</td><td>26개</td></tr>
 <tr><td>삼각측량 각도</td><td>약 38도</td><td>약 36도</td></tr></table></div>
-<p>첫 번째 결과는 사진당 점 개수가 조금 적을 뿐 나머지 지표는 두 번째 결과와 비슷합니다. 지표만 보고는 교실 세 개가 겹쳤다는 것을 알기 어렵습니다. 하지만 마지막 사진의 위치는 처음 위치에서 3.1m 앞으로 계산되어 실제 19.1m와 크게 다릅니다. 실제 거리를 모르더라도 카메라 경로를 보면 걸은 적이 없는 방향으로 갑자기 이동한 곳이 있어서 바로 알 수 있습니다.</p>
-</div></div>
+<p>왼쪽 결과는 사진당 점 개수가 더 적을 뿐 나머지 지표는 오른쪽 결과와 비슷합니다. 지표만 보고는 교실 세 개가 겹쳤다는 것을 알기 어렵습니다.</p>
+<p><b>해결.</b> 다시 촬영하지 않아도 됩니다. 다음 명령은 1초에 15장씩 뽑고 앞뒤 20장끼리만 비교합니다. 앞뒤 20장은 약 1.3초 동안 찍은 사진이므로 6m 넘게 떨어진 다른 교실과는 비교하지 않습니다. 이 영상처럼 빠르게 걸었을 때 사진을 적게 뽑으면 이웃한 사진에 함께 나오는 부분이 줄어서 경로가 끊길 수 있습니다. 되돌아와서 같은 곳을 다시 찍은 영상에는 이 방법을 쓰지 않습니다. 갈 때와 올 때의 사진이 서로 이어지지 않기 때문입니다.</p>
+<pre><code>python solve.py ex5/doors.mp4 --fps 15 --near 20</code></pre><p>아래는 이 명령으로 얻은 <code>check.png</code>입니다.</p>
+<figure><img src="ex5/check-near.webp" alt="앞뒤 20장끼리만 비교한 계산 결과. 교실 세 개가 차례로 나오고 사진 순서 그림이 곧게 올라감" loading="lazy" style="width:100%"><figcaption>앞뒤 20장끼리만 비교한 결과</figcaption></figure>
+<p>옆에서 본 그림에 교실 세 개가 따로 나오고 ORDER 그림의 점이 끊기지 않고 올라갑니다. 카메라 위치의 오차는 최대 약 20cm입니다. 위에서 본 벽은 조금 휘어 있습니다. 초점거리를 조금 틀리게 추정했기 때문입니다. 초점거리를 알고 있으면 함께 입력하는 것이 좋습니다.</p>
 
-<div class="sum"><b class="t">핵심 정리</b><ul>
-<li>지표가 좋아도 카메라 경로가 잘못되었다면 그 결과를 사용하지 않습니다.</li>
-<li>지표는 다음 촬영에서 무엇을 개선할지 찾을 때 활용합니다.</li>
-</ul></div></section>
+<h3 id="c4-3"><span class="no">4.3</span>벽이 두껍게 나온 경우: 높은 건물</h3>
+<div id="ex4"></div><p>8층 건물 두 채를 길 건너에서 8초 동안 촬영했습니다. 카메라를 20도 위로 들고 건물을 따라 걸었습니다. 2층부터는 층마다 벽에서 1.3m 튀어나온 발코니가 있습니다.</p>
+<figure><video controls muted playsinline preload="metadata" src="ex4/tower.mp4" style="width:100%"></video><figcaption>길 건너에서 올려다본 건물</figcaption></figure>
+<p>아래 두 그림은 같은 포인트 클라우드를 위에서 본 모습입니다. 벽에서 30cm 넘게 튀어나온 점은 주황색으로 칠했습니다. 빨간 선은 카메라 경로입니다.</p>
+<div class="two keep"><figure><img src="ex4/top-tilted.webp" alt="기울어진 방향으로 내려다본 포인트 클라우드. 벽이 6m 넘게 두꺼워 보임" loading="lazy" style="width:100%"><figcaption>카메라 방향을 기준으로 내려다본 그림</figcaption></figure><figure><img src="ex4/top-level.webp" alt="똑바로 위에서 내려다본 포인트 클라우드. 벽은 가는 선이고 발코니가 앞으로 튀어나와 있음" loading="lazy" style="width:100%"><figcaption>똑바로 위에서 내려다본 그림</figcaption></figure></div>
+<p><b>왼쪽 그림의 벽은 두께가 약 6m로 보입니다.</b> 영상만으로는 어느 쪽이 위인지 알기 어려워서 카메라의 위쪽을 실제 위쪽으로 가정하고 그렸습니다. 카메라를 20도 들고 찍었기 때문에 내려다보는 방향도 20도 기울어졌습니다. 세워 놓은 책을 비스듬히 내려다보면 윗면과 함께 앞표지가 보이는 것처럼 벽의 앞면이 펼쳐져 보입니다. 오른쪽 그림은 실제 방향에 맞춰 바로잡은 것이라서 벽이 가는 선으로 보입니다.</p>
+<p><b>오른쪽 그림에서 벽 앞에 모인 주황색 점은 발코니입니다.</b> 벽의 끝에서 벽을 따라 보면 영상에 전체가 나온 다섯 층의 발코니가 같은 간격으로 튀어나와 있습니다.</p>
+<figure><img src="ex4/side.webp" alt="벽을 옆면에서 본 포인트 클라우드. 벽은 곧은 세로선이고 발코니 다섯 개가 같은 간격으로 튀어나와 있음" loading="lazy" style="width:100%;max-width:300px"><figcaption>벽의 끝에서 벽을 따라 본 그림. 위쪽이 건물의 위이고 오른쪽이 카메라가 있는 쪽</figcaption></figure>
+<p><code>check.png</code>도 카메라의 위쪽을 기준으로 그리기 때문에 위를 보고 찍은 영상은 왼쪽 그림처럼 나옵니다. 그림만 기울어진 것이므로 그대로 학습해도 됩니다. 이 예제도 벽이 두껍게 보였지만 카메라 위치는 실제와 3cm 이내로 맞았습니다. 벽이 두껍게 보인다고 바로 다시 촬영하지 말고 표 4-3에서 원인을 찾습니다.</p>
+<div class="scroll"><table><caption>표 4-3. 벽이 두껍게 보이는 원인</caption>
+<tr><th>원인</th><th>확인 방법</th><th>문제 여부</th></tr>
+<tr><td>간판이나 처마처럼 튀어나온 부분이 겹쳐 보임</td><td>영상에서 그 자리를 찾아보면 튀어나온 물체가 있음</td><td>문제 없음</td></tr>
+<tr><td>내려다보는 방향이 기울어짐</td><td>카메라를 위나 아래로 기울여 촬영했고 벽 전체가 고르게 두꺼움</td><td>문제 없음</td></tr>
+<tr><td>거리가 멀어서 오차가 커짐</td><td>카메라 경로에서 멀리 떨어져 있음</td><td>배경이라면 문제 없음</td></tr>
+<tr><td>카메라 위치가 잘못 계산됨</td><td>카메라 경로가 끊겼거나 같은 벽이 두 겹으로 보임</td><td>문제 있음</td></tr>
+</table></div>
+<p>일부가 비어 있는 벽보다 두 겹으로 보이는 벽이 더 심각한 문제입니다. 같은 벽을 찍은 사진의 카메라 위치가 서로 맞지 않는다는 뜻이기 때문입니다.</p>
 
-<section id="c6"><h2><span class="no">6장</span>영상을 나눠 찍은 경우와 앞쪽이 비어 있는 경우</h2>
-<div class="goal"><b>학습 목표</b><ul>
-<li>두 영상이 제대로 연결되었는지 확인할 수 있습니다.</li>
-<li>걷는 방향의 앞쪽이 비어 있는 이유를 이해합니다.</li>
-</ul></div>
+<h3 id="c4-4"><span class="no">4.4</span>거리가 틀린 경우: 저녁 거리</h3>
+<div id="ex2"></div><p>2.4절의 첫 번째 영상입니다. 앞으로 걸으면서 길 건너편 가게를 똑바로 향해 8초 동안 촬영했습니다. 이 영상은 전시실 영상과 다른 카메라로 찍었고 실제 초점거리는 0.73입니다. 왼쪽은 프로그램이 초점거리를 추정한 결과이고 오른쪽은 실제 초점거리를 입력한 결과입니다. 두 그림 모두 위에서 내려다본 포인트 클라우드이고 축척은 같습니다. 빨간 선은 카메라 경로입니다.</p>
+<div class="two keep"><figure><img src="ex2/side-guess.webp" alt="초점거리를 추정한 포인트 클라우드를 위에서 본 그림. 길 건너편 건물이 카메라 경로 가까이에 있음" loading="lazy" style="width:100%"><figcaption>초점거리를 추정한 결과</figcaption></figure><figure><img src="ex2/side-given.webp" alt="초점거리를 입력한 포인트 클라우드를 위에서 본 그림. 길 건너편 건물이 카메라 경로에서 두 배 넘게 멀리 있음" loading="lazy" style="width:100%"><figcaption>초점거리를 입력한 결과</figcaption></figure></div><div class="scroll"><table><caption>표 4-4. 초점거리에 따른 계산 결과</caption><tr><th></th><th>추정한 경우</th><th>입력한 경우</th><th>실제</th></tr>
+<tr><td>초점거리(사진의 긴 변 길이로 나눈 값)</td><td>0.31</td><td>0.73</td><td>0.73</td></tr>
+<tr><td>길 건너편 건물까지의 거리</td><td>약 4.8m</td><td>약 11.3m</td><td>11.1~11.5m</td></tr>
+<tr><td>등록된 사진 수</td><td>120장 중 120장</td><td>120장 중 120장</td><td></td></tr>
+<tr><td>재투영 오차</td><td>0.44픽셀</td><td>0.46픽셀</td><td></td></tr>
+<tr><td>삼각측량 각도</td><td>약 12도</td><td>약 10도</td><td></td></tr></table></div>
+<p class="cap2">영상만으로는 실제 크기를 알 수 없기 때문에 두 결과 모두 카메라가 실제로 이동한 거리에 맞춰 크기를 조정했습니다.</p>
+<p>프로그램이 초점거리를 실제보다 짧게 추정해서 건물이 실제보다 가깝게 계산되었습니다. 추정값은 사진을 어떻게 뽑느냐에 따라서도 크게 달라집니다. 같은 영상에서 1초에 5장씩 뽑아 계산했을 때는 추정값이 2.33으로 나와서 반대로 건물이 실제보다 멀어졌습니다.</p>
+<p>이 영상처럼 건물 정면을 똑바로 향해 찍으면 초점거리를 잘못 추정해도 건물 모서리는 직각으로 나옵니다. 재투영 오차도 두 결과가 거의 같습니다. 그래서 모양이나 지표만 보고는 틀린 것을 알아채기 어렵습니다.</p>
+<p><b>확인 방법.</b> 걸은 거리와 도로 폭처럼 방향이 다른 두 길이를 실제와 비교합니다. 그림에는 눈금이 없으므로 비율만 봅니다. 실제로 10m를 걸었고 길 건너편 건물까지 10m라면 위에서 본 그림에서도 빨간 선의 길이와 건물까지의 거리가 비슷해야 합니다.</p>
+<p><b>해결.</b> 다시 촬영하지 않아도 됩니다. 초점거리를 입력해서 다시 계산합니다.</p>
+<pre><code>python solve.py ex2/plain.mp4 --focal 0.73</code></pre>
 
-<h3><span class="no">6.1</span>두 영상 연결하기</h3>
-<p>모든 사진이 등록되었더라도 두 영상이 올바르게 연결되었다고 볼 수는 없습니다. 연결된 부분을 직접 확인해야 합니다. 그 부분에서 카메라 경로가 갑자기 꺾이거나 두 번째 영상의 시작 부분이 겹쳐 찍은 구간에서 벗어나 있으면 잘못 연결된 것입니다.</p>
-<p>두 영상의 위치는 움직이지 않는 물체를 기준으로 맞추고 방향은 멀리 있는 물체를 기준으로 맞춥니다. 자동차나 사람은 움직이기 때문에 기준으로 사용하지 않습니다. 영상을 나눠 찍을 때는 첫 번째 영상의 마지막 부분이 몇 초 정도 겹치도록 두 번째 촬영을 시작합니다.</p>
-<div class="ex" id="ex6"><h4>예제 6. 둘로 나눠 찍은 등산로</h4><div>
-<p>코드로 만든 가상의 등산로를 걸으면서 옆을 찍은 8초짜리 영상 세 편입니다. 첫 번째 영상은 출발한 곳에서 9.6m까지 찍었습니다. 이 영상에 이어 붙일 두 번째 영상은 두 가지 방법으로 찍어서 비교합니다. 하나는 2.4m를 되돌아가 7.2m 지점부터 찍어서 첫 번째 영상과 겹칩니다. 다른 하나는 12m를 더 걸어간 뒤 21.6m 지점부터 찍어서 겹치는 구간이 없습니다.</p>
-<figure><video controls muted playsinline preload="metadata" src="ex6/clip-1.mp4" style="width:100%"></video><figcaption>첫 번째 영상. 0m부터 9.6m까지 (1.7MB)</figcaption></figure>
-<div class="two"><figure><video controls muted playsinline preload="metadata" src="ex6/clip-2-overlap.mp4" style="width:100%"></video><figcaption>겹쳐 찍은 두 번째 영상. 7.2m부터 16.8m까지 (1.5MB)</figcaption></figure><figure><video controls muted playsinline preload="metadata" src="ex6/clip-2-gap.mp4" style="width:100%"></video><figcaption>띄어 찍은 두 번째 영상. 21.6m부터 31.2m까지 (1.8MB)</figcaption></figure></div>
+<h3 id="c4-5"><span class="no">4.5</span>두 영상이 이어지지 않은 경우: 둘로 나눠 찍은 등산로</h3>
+<div id="ex6"></div><p>등산로를 걸으면서 옆을 찍은 8초짜리 영상 세 편입니다. 첫 번째 영상은 출발한 곳에서 9.6m까지 찍었습니다. 이 영상에 이어 붙일 두 번째 영상은 두 가지 방법으로 찍어서 비교합니다. 하나는 2.4m를 되돌아가 7.2m 지점부터 찍어서 첫 번째 영상과 겹칩니다. 다른 하나는 12m를 더 걸어간 뒤 21.6m 지점부터 찍어서 겹치는 구간이 없습니다.</p>
+<figure><video controls muted playsinline preload="metadata" src="ex6/clip-1.mp4" style="width:100%"></video><figcaption>첫 번째 영상. 0m부터 9.6m까지</figcaption></figure>
+<div class="two"><figure><video controls muted playsinline preload="metadata" src="ex6/clip-2-overlap.mp4" style="width:100%"></video><figcaption>겹쳐 찍은 두 번째 영상. 7.2m부터 16.8m까지</figcaption></figure><figure><video controls muted playsinline preload="metadata" src="ex6/clip-2-gap.mp4" style="width:100%"></video><figcaption>띄어 찍은 두 번째 영상. 21.6m부터 31.2m까지</figcaption></figure></div>
 <p>첫 번째 영상과 두 번째 영상의 사진을 함께 넣고 카메라 위치를 계산했습니다. 아래 그림의 가로축은 출발한 곳에서 앞으로 이동한 거리입니다. 빨간색은 첫 번째 영상이고 파란색은 두 번째 영상입니다.</p>
 <div class="two"><figure><img src="ex6/path-overlap.svg" alt="2.4m를 겹쳐 찍은 결과. 두 영상의 계산한 카메라 위치가 실제 위치와 같음" loading="lazy" style="width:100%"></figure><figure><img src="ex6/path-gap.svg" alt="12m를 띄어 찍은 결과. 첫 번째 영상은 실제 위치와 같지만 두 번째 영상의 카메라 위치는 8.2m 지점의 한 점에 모여 있음" loading="lazy" style="width:100%"></figure></div>
-<p>겹쳐 찍은 경우에는 두 번째 영상의 카메라 위치가 실제 위치와 약 1cm 차이로 거의 같습니다. 띄어 찍은 경우에는 두 번째 영상의 사진 120장이 모두 8.2m 지점의 한 점에 모여 있습니다. 실제로는 21.6m에서 31.2m 사이에 있어야 합니다.</p>
-<div class="scroll"><table><caption>표 6-1. 두 결과의 품질 지표</caption><tr><th></th><th>2.4m를 겹쳐 찍은 경우</th><th>12m를 띄어 찍은 경우</th></tr>
+<p>겹쳐 찍은 경우에는 두 번째 영상의 카메라 위치가 실제 위치와 약 1cm밖에 차이 나지 않습니다. 띄어 찍은 경우에는 두 번째 영상의 사진 120장이 모두 8.2m 지점의 한 점에 모여 있습니다. 실제로는 21.6m에서 31.2m 사이에 있어야 합니다.</p>
+<div class="scroll"><table><caption>표 4-5. 두 결과의 품질 지표</caption><tr><th></th><th>2.4m를 겹쳐 찍은 경우</th><th>12m를 띄어 찍은 경우</th></tr>
 <tr><td>등록된 사진 수</td><td>240장 중 240장</td><td>240장 중 240장</td></tr>
 <tr><td>재투영 오차</td><td>0.82픽셀</td><td>0.89픽셀</td></tr>
 <tr><td>사진당 점 개수</td><td>244개</td><td>169개</td></tr>
 <tr><td>삼각측량 각도</td><td>약 7도</td><td>약 8도</td></tr>
 <tr><td>두 영상을 이어 주는 점</td><td>4,324개</td><td>5개</td></tr></table></div>
 <p>띄어 찍은 결과도 사진이 모두 등록되었고 재투영 오차가 작습니다. 하지만 카메라 경로를 보면 두 번째 영상이 한 점에 모여 있어서 잘못된 결과라는 것을 바로 알 수 있습니다.</p>
-<p>원인은 표의 마지막 줄에 있습니다. 두 영상을 이어 주는 점은 프로그램이 두 영상에서 같은 점이라고 판단한 특징점입니다. 이런 점이 많아야 두 영상의 위치와 크기를 서로 맞출 수 있습니다. 띄어 찍은 두 영상에는 5개뿐이고 겹치는 구간이 없으므로 이 5개도 비슷하게 생긴 곳을 잘못 짝지었을 가능성이 큽니다. 그래서 두 번째 영상에서 걸은 거리가 첫 번째 영상의 몇 배인지 정하지 못했고 두 번째 영상의 카메라 경로가 한 점으로 줄어들었습니다.</p>
-<p>이런 결과가 나오면 비어 있는 구간을 찍은 영상을 추가합니다. 이 예제에서는 7.2m 지점부터 24m 지점까지 14초 동안 찍으면 앞뒤 영상과 2.4m씩 겹칩니다. 그런 다음 세 영상을 함께 계산합니다. 다시 갈 수 없는 곳이라면 두 영상을 따로 계산해서 3D를 두 개로 만듭니다.</p>
-</div></div>
+<p>원인은 표의 마지막 줄에서 알 수 있습니다. 두 영상을 이어 주는 점은 프로그램이 두 영상에서 같은 점이라고 판단한 특징점입니다. 이런 점이 많아야 두 영상의 위치와 크기를 서로 맞출 수 있습니다. 띄어 찍은 두 영상에는 이런 점이 5개뿐입니다. 겹치는 구간이 없으므로 이 5개도 비슷하게 생긴 곳을 잘못 짝지었을 가능성이 큽니다. 그래서 두 번째 영상에서 얼마나 걸었는지 계산하지 못했고 카메라 경로가 한 점으로 줄어들었습니다.</p>
+<p>실패한 모양은 계산할 때마다 다를 수 있습니다. 아래는 <code>solve.py</code>에 두 영상을 넣고 계산한 결과입니다. 이번에는 두 번째 영상의 카메라가 한 점에 모이지 않고 첫 번째 영상과 거의 같은 곳에 겹쳐 놓였습니다. ORDER 그림에서도 두 번째 영상의 점이 첫 번째 영상이 끝난 곳에서 이어지지 않고 거의 처음 위치로 떨어집니다.</p>
+<pre><code>python solve.py ex6/clip-1.mp4 ex6/clip-2-gap.mp4 --out trail-gap</code></pre><figure><img src="ex6/check-gap.webp" alt="띄어 찍은 두 영상의 계산 결과. 위에서 본 카메라 경로 두 개가 엇갈려 겹쳐 있음" loading="lazy" style="width:100%"><figcaption>띄어 찍은 두 영상을 계산한 check.png</figcaption></figure>
+<p><b>해결.</b> 비어 있는 구간을 찍은 영상을 추가합니다. 이 예제에서는 7.2m 지점부터 24m 지점까지 14초 동안 찍으면 앞뒤 영상과 2.4m씩 겹칩니다. 다시 촬영한 결과는 5.2절에서 확인합니다. 다시 갈 수 없는 곳이라면 두 영상을 따로 계산해서 3D를 두 개로 만듭니다.</p>
 
-<h3><span class="no">6.2</span>앞쪽이 비어 있는 이유</h3>
-<p>카메라를 옆으로 돌려 촬영하면 옆에 있는 물체만 복원됩니다. 그래서 완성된 3D에서 걷는 방향을 바라보면 검게 비어 있거나 흐릿하게 보입니다.</p>
+<div class="sum"><b class="t">핵심 정리</b><ul><li>무늬가 없는 벽을 찍었거나 두 영상이 겹치지 않은 경우에는 다시 계산해도 해결되지 않으므로 더 촬영합니다.</li><li>똑같은 구조가 반복되거나 초점거리가 틀린 경우에는 설정을 바꿔 다시 계산합니다.</li><li>벽이 두껍다고 바로 다시 촬영하지 않습니다. 튀어나온 구조물이거나 그림이 기울어진 것일 수 있습니다.</li></ul></div></section>
 
-<div class="sum"><b class="t">핵심 정리</b><ul>
-<li>두 영상이 연결된 부분은 카메라 경로를 보고 확인합니다.</li>
-<li>촬영하지 않은 방향은 3D에서도 비어 있습니다.</li>
-</ul></div></section>
+<section id="c5"><h2><span class="no">5장</span>결정하고 완성하기</h2>
+<div class="goal"><b>학습 목표</b><ul><li>학습, 다시 계산, 추가 촬영, 재촬영 중에서 고를 수 있습니다.</li><li>완성된 3D에서 부족한 곳을 찾아 다음 촬영을 계획할 수 있습니다.</li></ul></div>
 
-<section id="c7"><h2><span class="no">7장</span>학습할지 다시 촬영할지 결정하기</h2>
-<div class="goal"><b>학습 목표</b><ul>
-<li>카메라 경로와 포인트 클라우드를 보고 다시 촬영할지 결정할 수 있습니다.</li>
-</ul></div>
-<div class="scroll"><table><caption>표 7-1. 판단 기준</caption>
-<tr><th>순서</th><th>상태</th><th>판단</th></tr>
-<tr><td>1. 카메라 경로</td><td>여러 번 끊기거나 실제로 걸은 길과 다름</td><td>학습하지 않고 카메라 위치를 다시 계산하거나 다시 촬영</td></tr>
-<tr><td></td><td>마지막 몇 장만 벗어남</td><td>학습. 끝부분은 부정확할 수 있음</td></tr>
-<tr><td></td><td>중간에 빠진 사진이 많음</td><td>학습. 빠진 구간은 다시 촬영</td></tr>
-<tr><td>2. 벽</td><td>가까운 벽이 가늘게 보임</td><td>학습</td></tr>
-<tr><td></td><td>멀리 있거나 높은 건물이 두껍게 보임</td><td>학습</td></tr>
-<tr><td></td><td>가까운 벽이 두껍거나 두 겹으로 보임</td><td>다시 촬영</td></tr>
-<tr><td>3. 품질 지표</td><td>표 5-1의 지표 중 일부가 나쁨</td><td>다음 촬영에서 개선</td></tr>
+<h3 id="c5-1"><span class="no">5.1</span>무엇을 할지 고르기</h3>
+<p>카메라 경로, 벽, 거리, 지표 순서로 확인합니다. 카메라 경로가 잘못되었다면 나머지는 확인할 필요가 없습니다.</p>
+<div class="scroll"><table><caption>표 5-1. 판단 기준</caption>
+<tr><th>순서</th><th>상태</th><th>할 일</th></tr>
+<tr><td>1. 카메라 경로</td><td>한 구간의 사진이 통째로 빠짐</td><td>빠진 구간을 앞뒤와 겹치게 추가 촬영. 무늬 없는 벽이었다면 물러나서 문이나 게시판도 나오게 촬영</td></tr>
+<tr><td></td><td>영상 하나의 카메라가 한 점에 뭉치거나 다른 영상과 겹침</td><td>두 영상 사이를 앞뒤와 겹치게 추가 촬영</td></tr>
+<tr><td></td><td>빠진 구간은 없는데 갑자기 뛰거나 뒤로 돌아감(영상을 겹쳐 찍은 곳은 제외)</td><td>가까운 사진끼리만 비교해서 다시 계산. 그래도 같으면 재촬영</td></tr>
+<tr><td></td><td>곧은 벽과 경로가 둥글게 휨</td><td>제자리에서 돌았다면 걸으면서 재촬영. 걸었다면 초점거리를 입력해서 다시 계산</td></tr>
+<tr><td></td><td>마지막 몇 장만 벗어남</td><td>벽 확인. 끝부분은 부정확할 수 있음</td></tr>
+<tr><td>2. 벽</td><td>가까운 벽이 가늘게 보임</td><td>거리 확인</td></tr>
+<tr><td></td><td>멀리 있거나 높은 건물이 두껍게 보임</td><td>거리 확인</td></tr>
+<tr><td></td><td>가까운 벽이 두 겹으로 보임</td><td>사진을 더 많이 뽑아 다시 계산. 그래도 같으면 재촬영</td></tr>
+<tr><td>3. 거리</td><td>걸은 거리와 벽까지의 거리의 비율이 실제와 다름</td><td>초점거리를 입력해서 다시 계산</td></tr>
+<tr><td></td><td>걸은 거리와 벽까지의 거리의 비율이 실제와 비슷함</td><td>학습</td></tr>
+<tr><td>4. 지표</td><td>표 3-3의 지표 중 일부가 나쁨</td><td>학습. 다음 촬영에서 개선</td></tr>
 </table></div>
 
-<div class="sum"><b class="t">핵심 정리</b><ul>
-<li>카메라 경로, 벽, 품질 지표 순서로 확인합니다.</li>
-<li>카메라 경로가 잘못되었다면 나머지는 확인할 필요가 없습니다.</li>
-</ul></div></section>
+<h3 id="c5-2"><span class="no">5.2</span>다시 촬영해서 고친 예</h3>
+<p>4.5절의 등산로에서는 두 영상 사이의 12m가 비어 있어서 두 번째 영상의 카메라가 한 점에 뭉쳤습니다. 이 구간을 14초 동안 추가로 촬영했습니다. 7.2m 지점에서 시작해 24m 지점에서 끝났기 때문에 앞뒤 영상과 2.4m씩 겹칩니다.</p>
+<figure><video controls muted playsinline preload="metadata" src="ex6/clip-between.mp4" style="width:100%"></video><figcaption>빈 구간을 추가로 찍은 영상. 7.2m부터 24m까지</figcaption></figure>
+<p>먼저 찍은 두 영상은 그대로 두고 새 영상을 가운데에 넣어 다시 계산했습니다. 길이가 긴 영상은 모든 사진을 비교하면 오래 걸리므로 앞뒤 20장끼리만 비교했습니다. 1초에 1.2m씩 걸은 영상이라 1초에 5장만 뽑아도 이웃한 사진이 충분히 겹칩니다. 2.4m는 약 2초 동안 걷는 거리라서 겹쳐 찍은 구간도 앞뒤 20장 안에 들어옵니다.</p>
+<pre><code>python solve.py --near 20 --out trail \
+  ex6/clip-1.mp4 ex6/clip-between.mp4 ex6/clip-2-gap.mp4</code></pre>
+<figure><img src="ex6/path-between.svg" alt="세 영상을 이은 결과. 세 영상의 계산한 카메라 위치가 모두 실제 위치와 같음" loading="lazy" style="width:100%"><figcaption>빨간색은 첫 번째 영상, 초록색은 추가로 찍은 영상, 파란색은 두 번째 영상</figcaption></figure>
+<p>한 점에 뭉쳤던 두 번째 영상의 카메라가 실제 위치인 21.6m에서 31.2m 사이로 돌아왔습니다. 사진 150장이 모두 등록되었고 카메라 위치의 오차는 최대 약 3cm입니다. 이 값도 계산할 때마다 조금씩 달라집니다. 이제 세 영상을 하나로 학습할 수 있습니다.</p>
+<figure><img src="ex6/check-between.webp" alt="세 영상을 이은 계산 결과. 카메라 경로가 하나의 곧은 선이고 ORDER 그림은 영상이 바뀔 때 조금 내려갔다가 다시 올라감" loading="lazy" style="width:100%"><figcaption>세 영상을 이은 결과의 check.png</figcaption></figure>
+<p>ORDER 그림의 점은 영상이 바뀌는 두 곳에서 조금 내려갑니다. 앞 영상이 끝난 곳보다 2.4m 뒤로 돌아가서 새 영상을 시작했기 때문이고 잘못된 결과가 아닙니다.</p>
+<p>이처럼 경로가 끊겼을 때는 처음부터 모두 다시 찍지 않아도 됩니다. 빠진 구간만 앞뒤와 겹치게 찍으면 됩니다. 다만 시간이 지나 햇빛의 방향이나 물건의 위치가 바뀌면 같은 곳으로 인식하지 못할 수 있으므로 되도록 같은 날 바로 찍습니다.</p>
 
-<section id="made"><h2>부록. 예제 영상을 만든 방법</h2>
-<p>예제 영상은 모두 코드로 만든 가상 공간에서 촬영했습니다. 여기서는 예제 1에 사용한 전시실을 설명합니다.</p>
-<div class="two"><figure><video controls muted playsinline preload="metadata" src="make/walk.mp4" style="width:100%"></video><figcaption>옆으로 걸으면서 찍은 영상(8초)</figcaption></figure><figure><video controls muted playsinline preload="metadata" src="make/turn.mp4" style="width:100%"></video><figcaption>제자리에서 돌면서 찍은 영상(8초)</figcaption></figure></div>
-<p>전시실에는 벽돌 벽과 나무 바닥이 있고 그림, 나무 상자, 기둥, 공이 놓여 있습니다. 무늬가 없으면 특징점을 찾을 수 없기 때문에 벽돌과 나무 무늬도 코드로 만들었습니다. 렌더링에는 <a href="https://github.com/codepawl/crucible">crucible</a>을 사용했고 조명은 기본 설정 그대로입니다.</p>
-<p>첫 번째 영상에서는 카메라가 1.4m 높이에서 8초 동안 옆으로 8m를 이동합니다. 걸을 때처럼 위아래로 약 1.2cm 흔들리게 했지만 단순한 사인파라서 실제 걸음과는 차이가 있습니다. 제자리에서 도는 영상에는 흔들림이 없습니다.</p>
-<p>이 영상은 폰으로 직접 찍은 영상보다 훨씬 쉬운 조건입니다. 모션 블러와 손떨림, 렌즈 왜곡이 없고 지나가는 사람도 없습니다. 따라서 이 영상에서 좋은 결과가 나왔다고 해서 폰으로 찍은 영상도 똑같이 잘된다고 볼 수는 없습니다.</p>
-<p>대신 가상 공간에서는 카메라의 실제 위치를 정확히 알 수 있어서 계산 결과의 오차를 측정할 수 있습니다. 걸으면서 찍은 영상에서 카메라 위치의 오차는 0.24cm(중앙값)였지만 5m 앞에 있는 벽은 실제보다 11cm 멀리 계산되었습니다. 프로그램이 화각을 약 1도 좁게 추정했기 때문입니다. 실제 화각을 입력하고 다시 계산하자 벽의 오차가 1cm로 줄었습니다. 영상을 만드는 코드와 실행 방법은 <a href="https://github.com/wantaekchoi/3d-scan-textbook/tree/main/make">저장소의 make 폴더</a>에 있습니다.</p>
+
+<h3 id="c5-3"><span class="no">5.3</span>학습하고 완성된 3D 보기</h3>
+<p>아래는 4.4절에서 초점거리를 입력한 거리 영상으로 만든 3D입니다. 1장과 같은 방법으로 학습했습니다. 왼쪽이 원본이고 오른쪽이 3D입니다.</p>
+<div class="two keep"><figure><img src="ex2/path-original.webp" alt="촬영 경로에서 본 길 건너편, 원본" loading="lazy" style="width:100%"></figure><figure><img src="ex2/path-made.webp" alt="촬영 경로에서 본 길 건너편, 영상으로 만든 3D" loading="lazy" style="width:100%"></figure></div><p class="cap2"><b>촬영 경로에서 본 모습.</b> 간판의 글자와 진열대의 물건까지 원본과 거의 같습니다.</p><div class="two keep"><figure><img src="ex2/right-original.webp" alt="촬영 경로에서 오른쪽으로 돌아본 모습, 원본" loading="lazy" style="width:100%"></figure><figure><img src="ex2/right-made.webp" alt="촬영 경로에서 오른쪽으로 돌아본 모습, 영상으로 만든 3D" loading="lazy" style="width:100%"></figure></div><p class="cap2"><b>같은 자리에서 오른쪽으로 45도 돌아본 모습.</b> 영상에 나온 곳까지만 만들어졌고 그 너머는 비어 있습니다.</p><div class="two keep"><figure><img src="ex2/above-original.webp" alt="길 위에서 내려다본 모습, 원본" loading="lazy" style="width:100%"></figure><figure><img src="ex2/above-made.webp" alt="길 위에서 내려다본 모습, 영상으로 만든 3D" loading="lazy" style="width:100%"></figure></div><p class="cap2"><b>높이 16m에서 내려다본 모습.</b> 건물 앞면은 알아볼 수 있지만 창문과 나무가 뭉개졌고 도로는 대부분 비어 있습니다.</p>
+<p>완성된 3D는 촬영한 경로에서 볼 때 가장 좋습니다. 경로에서 벗어날수록 뭉개지거나 비어 있는 곳이 늘어납니다. 부족한 곳에 따라 다음 촬영을 계획합니다.</p>
+<div class="scroll"><table><caption>표 5-2. 다음 촬영 계획하기</caption>
+<tr><th>부족한 곳</th><th>다음에 촬영할 것</th></tr>
+<tr><td>길의 끝이 비어 있음</td><td>더 멀리까지 걸으면서 촬영</td></tr>
+<tr><td>반대쪽이 비어 있음</td><td>반대쪽을 보면서 한 번 더 걸음</td></tr>
+<tr><td>바닥이 비어 있음</td><td>카메라를 아래로 조금 내리고 한 번 더 걸음</td></tr>
+<tr><td>물체의 윗면이 뭉개짐</td><td>폰을 높이 들고 한 번 더 걸음</td></tr>
+</table></div>
+<p><a href="ex2/3d.html?noanim"><b>거리 3D 직접 둘러보기</b></a>(5.8MB) · <a href="ex2/side-iphone.spz" download>아이폰용 3D 파일 받기</a>(2.0MB, SPZ 파일을 지원하는 앱에서 열기)</p>
+
+<div class="sum"><b class="t">핵심 정리</b><ul><li>카메라 경로, 벽, 거리, 지표 순서로 확인하고 할 일을 고릅니다.</li><li>빠진 구간은 앞뒤와 겹치게 추가로 촬영합니다.</li><li>완성된 3D에서 비어 있는 곳이 다음에 촬영할 곳입니다.</li></ul></div></section>
+
+<section id="app"><h2><span class="no">부록</span>예제 영상과 용어</h2>
+
+
+<h3 id="app-1">예제 영상을 볼 때 주의할 점</h3>
+<p id="made">예제 영상은 모두 가상 공간에서 촬영했습니다. 그래서 카메라의 실제 위치를 알 수 있고 계산 결과의 오차도 잴 수 있습니다. 전시실에서는 카메라 위치의 오차가 1cm를 넘지 않았습니다.</p>
+<p>대신 직접 찍은 영상보다 계산하기 쉬운 조건입니다. 렌즈 왜곡이나 자동 밝기 조절이 없고 전시실 영상에는 모션 블러와 손떨림도 없습니다. 모션 블러는 빠르게 움직일 때 사진이 흐릿하게 찍히는 현상입니다. 그래서 예제에서 잘된 방법이 직접 찍은 영상에서도 똑같이 잘된다는 보장은 없습니다.</p>
+
+<h3 id="app-2">용어</h3>
+<div class="scroll"><table>
+<tr><th>용어</th><th>뜻</th><th>절</th></tr>
+<tr><td>가우시안 스플래팅</td><td>색과 투명도가 있는 작은 타원체를 많이 배치해서 3D 장면을 표현하는 기술</td><td>1.1</td></tr>
+<tr><td>매칭</td><td>여러 사진에서 같은 특징점을 찾아 짝짓는 것</td><td>1.1</td></tr>
+<tr><td>삼각측량 각도</td><td>서로 다른 카메라 위치에서 한 점을 본 시선 사이의 각도</td><td>3.3</td></tr>
+<tr><td>시차</td><td>보는 위치가 바뀔 때 가까운 물체가 먼 물체보다 더 많이 움직여 보이는 현상</td><td>2.1</td></tr>
+<tr><td>재투영 오차</td><td>계산한 점을 사진 위에 다시 표시했을 때 원래 특징점과 떨어진 거리</td><td>3.3</td></tr>
+<tr><td>초점거리</td><td>렌즈 중심에서 이미지 센서까지의 거리. 길수록 화각이 좁음</td><td>2.3</td></tr>
+<tr><td>특징점</td><td>사진에서 모서리나 무늬처럼 눈에 띄는 점</td><td>1.1</td></tr>
+<tr><td>포인트 클라우드</td><td>위치를 계산한 특징점을 3차원 공간에 모아 놓은 것</td><td>1.1</td></tr>
+<tr><td>화각</td><td>카메라로 한 번에 촬영할 수 있는 범위를 나타낸 각도</td><td>2.3</td></tr>
+<tr><td>SfM</td><td>여러 사진에서 카메라 위치와 특징점의 위치를 함께 계산하는 방법</td><td>1.1</td></tr>
+</table></div>
+
 </section>
 
 </main>
