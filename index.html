@@ -17,7 +17,7 @@ figcaption{font-size:15px;line-height:1.6;color:var(--soft);padding-top:8px}figc
 .view{position:relative}.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--soft)}.view canvas{display:block;width:100%}.lab .view svg{position:absolute;inset:0;height:100%;background:none}.view text{paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}.lab .cap{margin:4px 0 0;font-size:14px;color:var(--soft)}.seg{display:flex;gap:8px;margin-bottom:12px}.seg button{flex:1;min-height:44px;font:inherit;font-weight:700;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}.seg button[aria-pressed=true]{background:var(--key);color:#fff}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--key);outline-offset:2px}
 .scroll{overflow-x:auto;margin:16px 0}table{border-collapse:collapse;width:100%;font-size:clamp(13.5px,3.7vw,15.5px);line-height:1.55;font-variant-numeric:tabular-nums;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}caption{text-align:left;font-weight:700;padding-bottom:6px;font-size:15px}th,td{text-align:left;padding:9px 8px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:700}
 code{font:14px ui-monospace,Menlo,monospace;background:var(--tint);padding:2px 5px;word-break:break-all}@media print{section{break-before:page}.ex,figure,.lab{break-inside:avoid}}
-.cap2{font-size:15px;line-height:1.6;color:var(--soft);margin:0 0 18px}.cap2 b{color:var(--ink)}.ex .two{gap:6px}.ex .two figure{margin:4px 0}.ex img{display:block}.todo{border:2px dashed var(--key);padding:12px 18px;margin:20px 0}.todo b{color:var(--key)}</style></head>
+.cap2{font-size:15px;line-height:1.6;color:var(--soft);margin:0 0 18px}.cap2 b{color:var(--ink)}.ex .two{gap:6px}.ex .two figure{margin:4px 0}.ex img{display:block}</style></head>
 <body><main><header><h1>폰 영상으로 3D 만들기</h1><p>가우시안 스플래팅 학습을 시작하기 전에 카메라 위치와 포인트 클라우드(3차원 점의 모음)를 확인하고 다시 촬영할지 판단하는 방법을 설명합니다.</p><p style="margin-top:10px">가우시안 스플래팅은 색과 투명도가 있는 작은 타원체를 많이 배치해서 3D 장면을 표현하는 기술입니다. 타원체의 위치와 모양, 색을 원본 사진에 맞게 조금씩 조정하는 과정을 학습이라고 합니다.</p></header>
 <nav class="toc"><b>차례</b><ol>
 <li><a href="#c1"><span>1장</span>사진으로 거리를 계산하는 원리</a></li>
@@ -240,7 +240,23 @@ code{font:14px ui-monospace,Menlo,monospace;background:var(--tint);padding:2px 5
 <h3><span class="no">6.1</span>두 영상 연결하기</h3>
 <p>모든 사진이 등록되었더라도 두 영상이 올바르게 연결되었다고 볼 수는 없습니다. 연결된 부분을 직접 확인해야 합니다. 그 부분에서 카메라 경로가 갑자기 꺾이거나 두 번째 영상의 시작 부분이 겹쳐 찍은 구간에서 벗어나 있으면 잘못 연결된 것입니다.</p>
 <p>두 영상의 위치는 움직이지 않는 물체를 기준으로 맞추고 방향은 멀리 있는 물체를 기준으로 맞춥니다. 자동차나 사람은 움직이기 때문에 기준으로 사용하지 않습니다. 영상을 나눠 찍을 때는 첫 번째 영상의 마지막 부분이 몇 초 정도 겹치도록 두 번째 촬영을 시작합니다.</p>
-<div class="todo"><b>준비 중.</b> 예제 6에서는 한 경로를 둘로 나눠 촬영하고 겹치는 부분이 있을 때와 없을 때를 비교합니다.</div>
+<div class="ex" id="ex6"><h4>예제 6. 둘로 나눠 찍은 등산로</h4><div>
+<p>코드로 만든 가상의 등산로를 걸으면서 옆을 찍은 8초짜리 영상 세 편입니다. 첫 번째 영상은 출발한 곳에서 9.6m까지 찍었습니다. 이 영상에 이어 붙일 두 번째 영상은 두 가지 방법으로 찍어서 비교합니다. 하나는 2.4m를 되돌아가 7.2m 지점부터 찍어서 첫 번째 영상과 겹칩니다. 다른 하나는 12m를 더 걸어간 뒤 21.6m 지점부터 찍어서 겹치는 구간이 없습니다.</p>
+<figure><video controls muted playsinline preload="metadata" src="ex6/clip-1.mp4" style="width:100%"></video><figcaption>첫 번째 영상. 0m부터 9.6m까지 (1.7MB)</figcaption></figure>
+<div class="two"><figure><video controls muted playsinline preload="metadata" src="ex6/clip-2-overlap.mp4" style="width:100%"></video><figcaption>겹쳐 찍은 두 번째 영상. 7.2m부터 16.8m까지 (1.5MB)</figcaption></figure><figure><video controls muted playsinline preload="metadata" src="ex6/clip-2-gap.mp4" style="width:100%"></video><figcaption>띄어 찍은 두 번째 영상. 21.6m부터 31.2m까지 (1.8MB)</figcaption></figure></div>
+<p>첫 번째 영상과 두 번째 영상의 사진을 함께 넣고 카메라 위치를 계산했습니다. 아래 그림의 가로축은 출발한 곳에서 앞으로 이동한 거리입니다. 빨간색은 첫 번째 영상이고 파란색은 두 번째 영상입니다.</p>
+<div class="two"><figure><img src="ex6/path-overlap.svg" alt="2.4m를 겹쳐 찍은 결과. 두 영상의 계산한 카메라 위치가 실제 위치와 같음" loading="lazy" style="width:100%"></figure><figure><img src="ex6/path-gap.svg" alt="12m를 띄어 찍은 결과. 첫 번째 영상은 실제 위치와 같지만 두 번째 영상의 카메라 위치는 8.2m 지점의 한 점에 모여 있음" loading="lazy" style="width:100%"></figure></div>
+<p>겹쳐 찍은 경우에는 두 번째 영상의 카메라 위치가 실제 위치와 약 1cm 차이로 거의 같습니다. 띄어 찍은 경우에는 두 번째 영상의 사진 120장이 모두 8.2m 지점의 한 점에 모여 있습니다. 실제로는 21.6m에서 31.2m 사이에 있어야 합니다.</p>
+<div class="scroll"><table><caption>표 6-1. 두 결과의 품질 지표</caption><tr><th></th><th>2.4m를 겹쳐 찍은 경우</th><th>12m를 띄어 찍은 경우</th></tr>
+<tr><td>등록된 사진 수</td><td>240장 중 240장</td><td>240장 중 240장</td></tr>
+<tr><td>재투영 오차</td><td>0.82픽셀</td><td>0.89픽셀</td></tr>
+<tr><td>사진당 점 개수</td><td>244개</td><td>169개</td></tr>
+<tr><td>삼각측량 각도</td><td>약 7도</td><td>약 8도</td></tr>
+<tr><td>두 영상을 이어 주는 점</td><td>4,324개</td><td>5개</td></tr></table></div>
+<p>띄어 찍은 결과도 사진이 모두 등록되었고 재투영 오차가 작습니다. 하지만 카메라 경로를 보면 두 번째 영상이 한 점에 모여 있어서 잘못된 결과라는 것을 바로 알 수 있습니다.</p>
+<p>원인은 표의 마지막 줄에 있습니다. 두 영상을 이어 주는 점은 프로그램이 두 영상에서 같은 점이라고 판단한 특징점입니다. 이런 점이 많아야 두 영상의 위치와 크기를 서로 맞출 수 있습니다. 띄어 찍은 두 영상에는 5개뿐이고 겹치는 구간이 없으므로 이 5개도 비슷하게 생긴 곳을 잘못 짝지었을 가능성이 큽니다. 그래서 두 번째 영상에서 걸은 거리가 첫 번째 영상의 몇 배인지 정하지 못했고 두 번째 영상의 카메라 경로가 한 점으로 줄어들었습니다.</p>
+<p>이런 결과가 나오면 비어 있는 구간을 찍은 영상을 추가합니다. 이 예제에서는 7.2m 지점부터 24m 지점까지 14초 동안 찍으면 앞뒤 영상과 2.4m씩 겹칩니다. 그런 다음 세 영상을 함께 계산합니다. 다시 갈 수 없는 곳이라면 두 영상을 따로 계산해서 3D를 두 개로 만듭니다.</p>
+</div></div>
 
 <h3><span class="no">6.2</span>앞쪽이 비어 있는 이유</h3>
 <p>카메라를 옆으로 돌려 촬영하면 옆에 있는 물체만 복원됩니다. 그래서 완성된 3D에서 걷는 방향을 바라보면 검게 비어 있거나 흐릿하게 보입니다.</p>
@@ -271,7 +287,7 @@ code{font:14px ui-monospace,Menlo,monospace;background:var(--tint);padding:2px 5
 </ul></div></section>
 
 <section id="made"><h2>부록. 예제 영상을 만든 방법</h2>
-<p>실제 장소를 촬영하면 집이나 동네가 공개될 수 있어서 예제 영상은 모두 코드로 만든 가상 공간에서 촬영했습니다. 여기서는 예제 1에 사용한 전시실을 설명합니다.</p>
+<p>예제 영상은 모두 코드로 만든 가상 공간에서 촬영했습니다. 여기서는 예제 1에 사용한 전시실을 설명합니다.</p>
 <div class="two"><figure><video controls muted playsinline preload="metadata" src="make/walk.mp4" style="width:100%"></video><figcaption>옆으로 걸으면서 찍은 영상(8초)</figcaption></figure><figure><video controls muted playsinline preload="metadata" src="make/turn.mp4" style="width:100%"></video><figcaption>제자리에서 돌면서 찍은 영상(8초)</figcaption></figure></div>
 <p>전시실에는 벽돌 벽과 나무 바닥이 있고 그림, 나무 상자, 기둥, 공이 놓여 있습니다. 무늬가 없으면 특징점을 찾을 수 없기 때문에 벽돌과 나무 무늬도 코드로 만들었습니다. 렌더링에는 <a href="https://github.com/codepawl/crucible">crucible</a>을 사용했고 조명은 기본 설정 그대로입니다.</p>
 <p>첫 번째 영상에서는 카메라가 1.4m 높이에서 8초 동안 옆으로 8m를 이동합니다. 걸을 때처럼 위아래로 약 1.2cm 흔들리게 했지만 단순한 사인파라서 실제 걸음과는 차이가 있습니다. 제자리에서 도는 영상에는 흔들림이 없습니다.</p>
