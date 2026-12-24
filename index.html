@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>영상으로 만든 3D, 점검 그림 읽기</title>
+<style>
+:root{--ink:#1c2430;--soft:#5a6472;--line:#cfd5dd;--key:#1f4e8c;--tint:#eef3f9;--red:#c8281f}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:17px/1.8 'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:break-word}
+main{max-width:780px;margin:0 auto;padding:0 20px 80px}h1,h2,.toc b,.no{font-family:AppleMyungjo,'Noto Serif KR',serif}
+header{padding:64px 0 28px;border-bottom:3px double var(--ink)}h1{font-size:clamp(32px,8vw,50px);line-height:1.2;margin:0 0 12px}header p{margin:0;color:var(--soft)}
+.toc{padding:28px 0;border-bottom:1px solid var(--line)}.toc ol{list-style:none;margin:8px 0 0;padding:0}.toc a{display:flex;gap:14px;padding:9px 0;color:inherit;text-decoration:none;border-bottom:1px dotted var(--line)}.toc a span{color:var(--key);flex:0 0 3em}.toc a:hover{color:var(--key)}
+section{padding-top:60px}h2{font-size:clamp(25px,6vw,33px);line-height:1.3;margin:0 0 16px;padding-bottom:10px;border-bottom:2px solid var(--key)}h2 .no{color:var(--key);margin-right:12px}
+h3{font-size:20px;margin:34px 0 8px}h3 .no{color:var(--key);margin-right:8px}p{margin:0 0 14px}ul,ol{padding-left:1.3em}li{margin:5px 0}
+.goal{background:var(--tint);padding:14px 18px;margin:0 0 24px}.goal b,.sum b.t{color:var(--key)}.goal ul,.sum ul{margin:4px 0 0}
+.def{border:1px solid var(--key);padding:12px 18px;margin:18px 0}.def b{color:var(--key)}.sum{border-top:2px solid var(--key);border-bottom:2px solid var(--key);padding:14px 4px;margin:30px 0 0}
+.ex{border:1px solid var(--line);margin:24px 0}.ex>h4{margin:0;padding:10px 18px;background:#f3f4f6;font-size:17px}.ex>div{padding:14px 18px}.ex p:last-child{margin-bottom:0}.ex dl{margin:0}.ex dt{font-weight:700;color:var(--key)}.ex dd{margin:0 0 10px}
+figure{margin:20px 0}.pic{position:relative;background:#121212;overflow:hidden}.pic img{display:block;width:100%;height:auto}.pic svg{position:absolute;inset:0;width:100%;height:100%}.pic ellipse{fill:none;stroke:#ffe14d;stroke-width:5}.pic text{fill:#ffe14d;font-size:34px;font-weight:800}.pic span{position:absolute;left:10px;bottom:8px;color:#ddd;font-size:13px}
+figcaption{font-size:15px;line-height:1.6;color:var(--soft);padding-top:8px}figcaption b{color:var(--ink)}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.two figure{margin:8px 0}@media(max-width:600px){.two:not(.keep){grid-template-columns:1fr}}
+.lab{border:1px solid var(--line);padding:16px;margin:20px 0}.lab svg{display:block;width:100%;background:#e9edf2}.lab p{margin:12px 0 0;font-size:16px}.lab label{display:block;margin-top:14px;font-weight:700}input[type=range]{width:100%;height:32px;accent-color:var(--key)}
+.lab .cap{margin:4px 0 0;font-size:14px;color:var(--soft)}.seg{display:flex;gap:8px;margin-bottom:12px}.seg button{flex:1;min-height:44px;font:inherit;font-weight:700;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}.seg button[aria-pressed=true]{background:var(--key);color:#fff}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--key);outline-offset:2px}
+.scroll{overflow-x:auto;margin:16px 0}table{border-collapse:collapse;width:100%;font-size:clamp(13.5px,3.7vw,15.5px);line-height:1.55;font-variant-numeric:tabular-nums;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}caption{text-align:left;font-weight:700;padding-bottom:6px;font-size:15px}th,td{text-align:left;padding:9px 8px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:700}
+code{font:14px ui-monospace,Menlo,monospace;background:var(--tint);padding:2px 5px;word-break:break-all}@media print{section{break-before:page}.ex,figure,.lab{break-inside:avoid}}
+.todo{border:2px dashed var(--key);padding:12px 18px;margin:20px 0}.todo b{color:var(--key)}</style></head>
+<body><main><header><h1>영상으로 만든 3D, 점검 그림 읽기</h1><p>폰 영상으로 3D를 만들 때, 학습을 시작하기 전에 결과를 판정하는 법</p></header>
+<nav class="toc"><b>차례</b><ol>
+<li><a href="#c1"><span>1장</span>사진에서 거리를 알아내는 원리</a></li>
+<li><a href="#c2"><span>2장</span>점검 그림의 구성</a></li>
+<li><a href="#c3"><span>3장</span>길 판독</a></li>
+<li><a href="#c4"><span>4장</span>벽 판독</a></li>
+<li><a href="#c5"><span>5장</span>숫자 판독</a></li>
+<li><a href="#c6"><span>6장</span>나눠 찍은 영상과 빈 앞쪽</a></li>
+<li><a href="#c7"><span>7장</span>판정과 재촬영</a></li>
+</ol></nav>
+
+<section id="c1"><h2><span class="no">1장</span>사진에서 거리를 알아내는 원리</h2>
+<div class="goal"><b>학습 목표</b><ul>
+<li>카메라가 옆을 보게 들고 걷는 까닭을 설명할 수 있다.</li>
+<li>벽이 두껍게 나오는 까닭을 설명할 수 있다.</li>
+</ul></div>
+
+<h3><span class="no">1.1</span>시차</h3>
+<p>영상에는 폰이 어디 있었는지 적혀 있지 않다. 프로그램은 여러 사진에서 같은 점을 찾고, 그 점이 화면에서 옮겨 간 정도로 폰의 자리와 점까지의 거리를 함께 계산한다.</p>
+<div class="def"><b>시차</b> 보는 자리를 옮겼을 때 가까운 물건이 먼 물건보다 화면에서 더 많이 움직이는 현상.</div>
+<div class="lab"><div class="seg"><button id="walk" aria-pressed="true">옆으로 걷기</button><button id="turn" aria-pressed="false">제자리에서 돌기</button></div>
+<div class="two"><div><svg viewBox="0 0 360 230" role="img" aria-label="폰 화면 속 가까운 의자와 먼 창문"><rect width="360" height="230" fill="#dfe6e0"/><rect y="140" width="360" height="90" fill="#c5cfc6"/>
+<g id="far"><rect x="150" y="38" width="60" height="58" fill="#9db7c4" stroke="#5b645f" stroke-width="3"/><path d="M180 38v58M150 67h60" stroke="#5b645f" stroke-width="3"/></g>
+<g id="near" fill="none" stroke="#1d2320" stroke-width="9" stroke-linecap="round"><path d="M152 78v104M152 134h56v48"/></g></svg><p class="cap">폰 화면</p></div><div><svg viewBox="0 0 360 230" role="img" aria-label="위에서 본 폰, 의자, 창문의 자리"><g id="top"></g></svg><p class="cap">위에서 본 모습</p></div></div>
+<label for="mv">폰을 움직여 보세요</label><input id="mv" type="range" min="-50" max="50" value="0"><p id="mvt" aria-live="polite"></p></div><p><b>그림 1-1.</b> 옆으로 걸으면 의자와 창문이 다르게 움직여 거리를 알 수 있다. 제자리에서 돌면 똑같이 움직여 거리를 알 수 없다. 빨간 점선은 처음 자리와 지금 자리에서 의자를 본 시선이다.</p>
+<div class="todo"><b>예제 1 자리.</b> 같은 곳을 옆으로 걸으며 찍은 것과 제자리에서 돌며 찍은 것의 결과 비교.</div>
+
+<h3><span class="no">1.2</span>각도 차이와 오차</h3>
+<p>한 점을 두 자리에서 볼 때, 두 시선이 이루는 각이 작으면 화면에서 점을 조금만 잘못 짚어도 거리가 크게 틀린다. 틀리는 방향은 주로 <b>보는 방향의 앞뒤</b>다.</p>
+<div class="lab"><svg viewBox="0 0 360 310" role="img" aria-label="두 자리에서 한 점을 볼 때 점이 있을 수 있는 범위"><g id="rays"></g></svg>
+<label for="an">두 자리에서 본 각도: <span id="anv"></span></label><input id="an" type="range" min="4" max="25" value="5"><p id="ant" aria-live="polite"></p></div><p><b>그림 1-2.</b> 빨간 부분은 점이 있을 수 있는 범위다. 잘 보이게 실제보다 부풀려 그렸다.</p>
+<p>각도가 같아도 점이 멀면 오차가 커진다. 그래서 먼 벽은 가까운 벽보다 두껍게 나온다.</p>
+
+<h3><span class="no">1.3</span>걷는 법</h3>
+<p><b>몸은 평소처럼 앞으로 걷고, 카메라는 옆을 보게 든다.</b> 몸까지 옆으로 돌릴 필요는 없다. 가까운 벽은 화면에서 빨리 지나가므로 천천히 걷는다. 한 번 지나가면 한쪽 면만 찍히니, 반대쪽은 돌아오면서 찍는다.</p>
+
+<div class="sum"><b class="t">핵심 정리</b><ul>
+<li>거리는 폰을 옮겨야 알 수 있다. 돌리기만 해서는 알 수 없다.</li>
+<li>앞으로 걸으며 카메라는 옆을 보게 든다.</li>
+<li>각도 차이가 작을수록, 물건이 멀수록 점이 앞뒤로 퍼진다.</li>
+</ul></div></section>
+
+<section id="c2"><h2><span class="no">2장</span>점검 그림의 구성</h2>
+<div class="goal"><b>학습 목표</b><ul>
+<li>위에서 본 그림과 옆에서 본 그림을 짝지어 읽을 수 있다.</li>
+</ul></div>
+<p>점검 그림은 자리 계산이 끝나고 학습(3D를 칠하는 단계)을 시작하기 전에 그린다. 왼쪽이 위에서 본 것, 오른쪽이 옆에서 본 것이다.</p>
+<div class="scroll"><table><caption>표 2-1. 그림에 나오는 것</caption>
+<tr><th>표시</th><th>뜻</th></tr>
+<tr><td>빨간 점</td><td>사진을 찍은 폰의 자리. 이어지면 걸은 길이 된다</td></tr>
+<tr><td>색 있는 작은 점</td><td>사진 여러 장에서 함께 찾은 물건의 한 점</td></tr>
+<tr><td>빈 곳</td><td>찍지 않았거나, 가려졌거나, 무늬가 없어 점을 못 찾은 곳</td></tr>
+</table></div>
+
+<h3><span class="no">2.1</span>두 그림 짝짓기</h3>
+<p><b>두 그림은 가로 자리가 같다.</b> 위에서 본 모양만으로는 높이를 알 수 없으므로, 옆 그림의 같은 가로 자리에서 높이를 확인한다.</p>
+<div class="todo"><b>예제 2 자리.</b> 잘 된 영상 하나의 위 그림과 옆 그림. 이 책의 기준이 된다.</div>
+
+<div class="sum"><b class="t">핵심 정리</b><ul>
+<li>빈 곳은 벽이 없다는 뜻이 아니라 점을 못 찾았다는 뜻이다.</li>
+<li>위 그림에서 궁금한 것은 옆 그림의 같은 가로 자리에서 높이를 본다.</li>
+</ul></div></section>
+
+<section id="c3"><h2><span class="no">3장</span>길 판독</h2>
+<div class="goal"><b>학습 목표</b><ul>
+<li>길의 끊김, 빠짐, 이탈을 구별할 수 있다.</li>
+</ul></div>
+<p>가장 먼저 길을 본다. 걸은 사람이 그 길을 가장 잘 알기 때문이다. 폰의 자리가 틀리면 그 사진으로 만든 벽도 틀린 곳에 놓인다.</p>
+<div class="scroll"><table><caption>표 3-1. 길에 생기는 세 가지 문제</caption>
+<tr><th>문제</th><th>그림에서</th><th>원인</th></tr>
+<tr><td>끊김</td><td>이웃한 사진끼리 멀리 떨어진다</td><td>자리 계산이 틀렸다</td></tr>
+<tr><td>빠짐</td><td>길 중간이 빈다</td><td>그 사이 사진이 자리를 못 찾았다</td></tr>
+<tr><td>이탈</td><td>몇 장만 길에서 벗어난다</td><td>그 사진에서 찾은 점이 적었다</td></tr>
+</table></div>
+<div class="todo"><b>예제 3 자리.</b> 길이 끊긴 결과. 무늬 없는 흰 벽 앞을 빠르게 걸으면 나오기 쉽다.</div>
+
+<div class="sum"><b class="t">핵심 정리</b><ul>
+<li>길은 위와 옆, 두 그림에서 모두 확인한다.</li>
+<li>여러 번 끊기면 멈춘다. 끝의 몇 장만 벗어나면 진행한다.</li>
+</ul></div></section>
+
+<section id="c4"><h2><span class="no">4장</span>벽 판독</h2>
+<div class="goal"><b>학습 목표</b><ul>
+<li>벽이 두껍게 보이는 원인을 가려낼 수 있다.</li>
+</ul></div>
+<p>곧게 선 벽을 위에서 보면 가는 선이 된다. 두꺼운 띠로 보인다고 모두 잘못된 것은 아니다.</p>
+<div class="scroll"><table><caption>표 4-1. 벽이 두껍게 보이는 원인</caption>
+<tr><th>원인</th><th>확인하는 법</th><th>문제인가</th></tr>
+<tr><td>높이마다 튀어나온 정도가 다른 점이 겹쳤다</td><td>옆 그림의 같은 가로 자리가 높이 솟아 있다</td><td>아니다</td></tr>
+<tr><td>멀어서 거리 오차가 크다</td><td>빨간 길에서 멀다</td><td>배경이면 괜찮다</td></tr>
+<tr><td>자리 계산이 틀렸다</td><td>길이 끊겼거나, 같은 벽이 두 겹이다</td><td>그렇다</td></tr>
+</table></div>
+<div class="todo"><b>예제 4 자리.</b> 높은 구조물이 있는 곳. 두꺼운 띠와 원본 사진을 나란히 놓는다.</div>
+<p>점은 무늬가 뚜렷한 곳에만 생긴다. 벽이 띄엄띄엄 보여도 남은 조각이 한 줄 위에 놓여 있으면 괜찮다. 점의 모양만으로 물건의 이름을 정하지 말고, 점을 원본 사진에 겹쳐 확인한다.</p>
+
+<div class="sum"><b class="t">핵심 정리</b><ul>
+<li>두꺼운 띠를 보면 옆 그림의 높이부터 확인한다.</li>
+<li>빈 곳보다 두 겹으로 어긋난 벽이 더 나쁘다.</li>
+</ul></div></section>
+
+<section id="c5"><h2><span class="no">5장</span>숫자 판독</h2>
+<div class="goal"><b>학습 목표</b><ul>
+<li>점검 숫자 네 가지의 뜻을 안다.</li>
+<li>숫자를 마지막에 보는 까닭을 설명할 수 있다.</li>
+</ul></div>
+<div class="scroll"><table><caption>표 5-1. 점검 숫자의 뜻</caption>
+<tr><th>숫자</th><th>뜻</th><th>나쁠 때 고칠 것</th></tr>
+<tr><td>맞은 사진</td><td>자리를 찾은 사진 수. 많을수록 좋다</td><td>더 천천히, 더 겹치게</td></tr>
+<tr><td>한 장에 점</td><td>찾은 점의 수를 사진 수로 나눈 값. 많을수록 좋다</td><td>더 밝게, 무늬 있는 곳을</td></tr>
+<tr><td>어긋남</td><td>계산한 점을 사진에 다시 찍었을 때 빗나간 거리(픽셀). 작을수록 좋다</td><td>덜 흔들고, 사람이 없을 때</td></tr>
+<tr><td>각도 차이</td><td>한 점을 본 시선들이 벌어진 정도. 클수록 좋다</td><td>카메라가 옆을 보게 들고 걷기</td></tr>
+</table></div>
+<p>닮은 문이나 기둥이 되풀이되면 서로 다른 곳을 같은 곳으로 착각한다. 이때 네 숫자는 좋게 나오기도 한다. 그래서 숫자보다 길을 먼저 본다.</p>
+<div class="todo"><b>예제 5 자리.</b> 닮은 문이나 기둥이 되풀이되는 곳. 숫자는 좋은데 길이 엇갈린 결과를 노린다.</div>
+
+<div class="sum"><b class="t">핵심 정리</b><ul>
+<li>숫자는 틀린 계산에서도 좋게 나올 수 있다.</li>
+<li>숫자는 다음 촬영에서 고칠 점을 찾는 데 쓴다.</li>
+</ul></div></section>
+
+<section id="c6"><h2><span class="no">6장</span>나눠 찍은 영상과 빈 앞쪽</h2>
+<div class="goal"><b>학습 목표</b><ul>
+<li>두 영상을 이은 자리를 확인할 수 있다.</li>
+<li>걷는 방향의 앞쪽이 비는 까닭을 설명할 수 있다.</li>
+</ul></div>
+
+<h3><span class="no">6.1</span>두 영상을 하나로 잇기</h3>
+<p>사진이 모두 이어졌다는 숫자만으로는 바르게 이어졌는지 알 수 없다. 이음매에서 길이 꺾이거나, 뒤 영상이 앞 영상의 끝보다 뒤에서 시작하면 잘못 이어진 것이다.</p>
+<p>움직이는 차와 사람은 기준으로 쓰지 않는다. 서 있는 물건으로 자리를 맞추고, 멀리 있는 물건으로 방향을 맞춘다. 나눠 찍을 때는 앞 영상의 마지막 장면이 몇 초 겹치게 다시 시작한다.</p>
+<div class="todo"><b>예제 6 자리.</b> 한 길을 둘로 나눠 찍은 영상. 겹치게 시작한 것과 겹치지 않은 것을 하나씩.</div>
+
+<h3><span class="no">6.2</span>앞쪽이 빈다</h3>
+<p>카메라가 옆을 보고 있으면 물건은 옆에만 생긴다. 3D 안에서 걸어가는 방향을 보면 까맣거나 뿌옇다.</p>
+
+<div class="sum"><b class="t">핵심 정리</b><ul>
+<li>이음매는 길 모양으로 확인한다.</li>
+<li>찍지 않은 방향은 3D에서도 빈다.</li>
+</ul></div></section>
+
+<section id="c7"><h2><span class="no">7장</span>판정과 재촬영</h2>
+<div class="goal"><b>학습 목표</b><ul>
+<li>길, 벽, 숫자 순서로 판정할 수 있다.</li>
+</ul></div>
+<div class="scroll"><table><caption>표 7-1. 판정 기준</caption>
+<tr><th>순서</th><th>보이는 것</th><th>판정</th></tr>
+<tr><td>1. 길</td><td>여러 번 끊기거나 엇갈린다</td><td>멈춘다</td></tr>
+<tr><td></td><td>끝의 몇 장만 벗어난다</td><td>학습하고 끝부분은 덜 믿는다</td></tr>
+<tr><td></td><td>사진이 많이 빠졌다</td><td>학습하고 빠진 곳은 다시 찍는다</td></tr>
+<tr><td>2. 벽</td><td>가까운 벽이 가늘다</td><td>학습한다</td></tr>
+<tr><td></td><td>멀거나 높은 건물이 두껍다</td><td>학습한다</td></tr>
+<tr><td></td><td>가까운 벽이 두껍거나 두 겹이다</td><td>다시 찍는다</td></tr>
+<tr><td>3. 숫자</td><td>표 5-1에서 나쁜 항목</td><td>다음 촬영에서 고친다</td></tr>
+</table></div>
+
+<div class="sum"><b class="t">핵심 정리</b><ul>
+<li>길, 벽, 숫자 순서로 본다.</li>
+<li>길이 틀렸으면 벽과 숫자는 볼 필요가 없다.</li>
+</ul></div></section>
+
+</main>
+<script>
+const $=i=>document.getElementById(i);let walk=true;
+function A(){const v=+$('mv').value,n=walk?-v*1.8:-v*1.6,f=walk?-v*.6:-v*1.6;$('near').setAttribute('transform',`translate(${n})`);$('far').setAttribute('transform',`translate(${f})`);
+// 위에서 본 자리: 의자까지 60, 창문까지 180, 화면 반폭 180 이라 화면에서 밀린 양과 맞는다
+const x=180+(walk?v*.6:0),th=walk?0:Math.atan(v*1.6/180)*180/Math.PI,an=walk?Math.round(Math.atan(Math.abs(v)*.6/60)*180/Math.PI):0;
+const ph=(x,t,o)=>`<g transform="translate(${x} 205) rotate(${t})" opacity="${o}"><path d="M0 0L-230 -230H230Z" fill="#1f4e8c" fill-opacity=".1"/><rect x="-13" y="-4" width="26" height="8" rx="2" fill="#1c2430"/></g>`,ln=(x,y,c)=>`<line x1="${x}" y1="205" x2="180" y2="${y}" stroke="${c}" stroke-width="2" stroke-dasharray="5 4"/>`;
+$('top').innerHTML=(v?ph(180,0,.35):'')+ph(x,th,1)+ln(180,145,'#c8281f')+ln(x,145,'#c8281f')+`<rect x="150" y="21" width="60" height="8" fill="#9db7c4" stroke="#5b645f" stroke-width="2"/><rect x="170" y="135" width="20" height="20" fill="#1d2320"/><g font-size="14" fill="#1c2430"><text x="218" y="31">창문</text><text x="198" y="150">의자</text><text x="180" y="226" text-anchor="middle">폰</text></g>`;
+$('mvt').textContent=v==0?'막대를 좌우로 밀면 화면과 위에서 본 모습이 함께 움직인다.':walk?`화면에서 의자는 ${Math.abs(Math.round(n))}만큼, 창문은 ${Math.abs(Math.round(f))}만큼 밀렸다. 의자를 본 두 시선이 ${an}도 벌어져서 거리를 잴 수 있다.`:`화면에서 의자도 창문도 ${Math.abs(Math.round(n))}만큼 밀렸다. 폰의 자리가 그대로라 두 시선이 겹친다. 거리를 잴 수 없다.`;
+$('walk').setAttribute('aria-pressed',walk);$('turn').setAttribute('aria-pressed',!walk)}
+$('mv').oninput=A;$('walk').onclick=()=>{walk=true;if($('mv').value==0)$('mv').value=30;A()};$('turn').onclick=()=>{walk=false;if($('mv').value==0)$('mv').value=30;A()};A();
+function B(){const a=+$('an').value,r=Math.PI/180,h=a/2*r,e=.6*r,D=170,Y=280,b=D*Math.tan(h),cx=180;
+const hit=(l,m)=>{const t=2*b/(Math.tan(l)+Math.tan(m));return[cx-b+t*Math.tan(l),Y-t]};
+const P=[hit(h-e,h-e),hit(h+e,h-e),hit(h+e,h+e),hit(h-e,h+e)].map(p=>p.map(x=>x.toFixed(1)).join()).join(' ');
+const ph=x=>`<rect x="${x-5}" y="${Y}" width="10" height="18" rx="2" fill="#1d2320"/>`,ray=s=>`<line x1="${cx+s*b}" y1="${Y}" x2="${cx}" y2="${Y-D}" stroke="#5b645f" stroke-dasharray="4 4"/>`;
+$('rays').innerHTML=ray(-1)+ray(1)+`<polygon points="${P}" fill="#d3241c" fill-opacity=".75"/>`+ph(cx-b)+ph(cx+b);
+$('anv').textContent=a+'도';$('ant').textContent=`${a<8?'앞뒤로 길쭉하다. 벽이 두껍게 퍼진다.':a<16?'꽤 줄었다. 벽 모양이 잡힌다.':'짧고 통통하다. 벽이 가는 선이 된다.'}`}
+$('an').oninput=B;B();
+</script></body></html>
