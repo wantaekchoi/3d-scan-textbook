@@ -1,5 +1,14 @@
 {
   "private": true,
   "type": "module",
-  "dependencies": { "@codepawlhq/crucible": "0.32.1" }
+  "dependencies": {
+    "@codepawlhq/crucible": "0.32.1",
+    "three": "^0.187.0"
+  },
+  "scripts": {
+    "parallax": "esbuild parallax.mjs --bundle --minify --outfile=../parallax.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
 }
