@@ -73,6 +73,8 @@ def main():
     empty = [str(v) for v, files in photos.items() if not files]
     if empty:
         sys.exit("폴더에 jpg나 png 사진이 없습니다: " + ", ".join(empty))
+    if len(photos) < len(a.source) and not shutil.which("ffmpeg"):
+        sys.exit("ffmpeg를 찾을 수 없습니다. 교재 1.2절을 보고 설치한 뒤 다시 실행해 주세요.")
     images = out / "images"
     images.mkdir(parents=True)
     for source in a.source:

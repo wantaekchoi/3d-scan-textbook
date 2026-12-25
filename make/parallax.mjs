@@ -69,7 +69,7 @@ function show() {
   $('sideC').textContent = walk ? '카메라와 물체를 뒤에서 내려다본 모습. 점선은 처음 위치에서, 실선은 지금 위치에서 바라본 방향입니다.' : '카메라와 물체를 뒤에서 내려다본 모습. 흰 선 안쪽이 화면에 보이는 범위이고 점선은 처음 범위입니다.';
   $('mv0').textContent = walk ? '처음 위치' : '처음 방향';
   $('mvr').textContent = walk ? '오른쪽 1m' : `오른쪽 ${TURN}도`;
-  $('mvl').textContent = walk ? '카메라를 오른쪽으로 옮겨 보세요' : '카메라를 오른쪽으로 돌려 보세요';
+  $('mvl').textContent = walk ? '카메라 위치' : '카메라 방향';
   $('walk').setAttribute('aria-pressed', walk); $('turn').setAttribute('aria-pressed', !walk);
 }
 $('mv').oninput = show; for (const k of ['walk', 'turn']) $(k).onclick = () => { walk = k === 'walk'; show(); }; show();
