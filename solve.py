@@ -119,7 +119,7 @@ def main():
     cam = next(iter(m.cameras.values()))
     draw(used, np.array([p.xyz for p in P]), [p.color for p in P], out / "check.png")
     print(f"\n등록된 사진 수: {len(names)}장 중 {len(used)}장" + (f" (결과가 {len(maps)}개로 나뉘어 가장 큰 것만 남겼습니다)" if len(maps) > 1 else ""))
-    print(f"사진당 점 개수: {len(P) / len(used):.0f}개")
+    print(f"사진 한 장당 점 개수: {len(P) / len(used):.0f}개")
     print(f"재투영 오차: {m.compute_mean_reprojection_error():.2f}픽셀")
     print(f"삼각측량 각도: {np.median(angles):.0f}도")
     print(f"초점거리: {cam.params[0] / max(cam.width, cam.height):.2f}")
