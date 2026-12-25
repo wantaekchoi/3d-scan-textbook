@@ -433,8 +433,11 @@ function C(){const a=+$('fd').value,F=v=>.5/Math.tan(v*Math.PI/360),d=20*F(a)/.4
 $('fdtop').innerHTML=`<path d="M180 205L${180-t} ${y}H${180+t}Z" fill="#1f4e8c" fill-opacity=".1"/><line x1="60" x2="300" y1="133" y2="133" stroke="#5b645f" stroke-dasharray="5 4"/><text x="4" y="137" font-size="14" fill="#1c2430">실제 벽</text><rect x="${180-t*.278}" y="${y-4}" width="${t*.556}" height="8" fill="#b5654a"/><rect x="167" y="201" width="26" height="8" rx="2" fill="#1c2430"/><text x="180" y="226" text-anchor="middle" font-size="14" fill="#1c2430">카메라</text>`;
 $('fdv').textContent=a+'도';$('fdt').textContent=Math.abs(a-96)<1?'실제 화각인 96도로 계산하면 벽까지의 거리가 20m로 나옵니다.':`${a}도로 추정하면 벽까지의 거리가 ${d.toFixed(1)}m로 나옵니다. 카메라 화면은 그대로이므로 화면만 보고는 오차를 알 수 없습니다.`}
 $('fd').oninput=C;C();
-// 그림 2-1의 3D 코드는 크기가 커서 페이지가 다 열린 뒤에 읽는다. 인쇄할 때도 그림이 나와야 해서 스크롤을 기다리지 않는다
-addEventListener('load',()=>document.body.append(Object.assign(document.createElement('script'),{src:'parallax.js'})));
+// 그림 2-1의 3D 코드는 크기가 커서 그림 가까이 왔을 때 읽는다. 인쇄는 기다려 주지 않으므로 그 자리에서 바로 읽는다
+const near=new IntersectionObserver(l=>{if(l.some(e=>e.isIntersecting)){done();document.body.append(Object.assign(document.createElement('script'),{src:'parallax.js'}))}},{rootMargin:'1200px'});
+const print3d=()=>{done();const x=new XMLHttpRequest();x.open('GET','parallax.js',false);x.send();(0,eval)(x.responseText)};
+const done=()=>{near.disconnect();removeEventListener('beforeprint',print3d)};
+near.observe($('eye'));addEventListener('beforeprint',print3d);
 // 화면에 보이는 영상만 소리 없이 반복 재생한다. 움직임 줄이기를 켠 기기에서는 재생하지 않는다
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const o=new IntersectionObserver(l=>l.forEach(e=>e.isIntersecting?e.target.play().catch(()=>{}):e.target.pause()),{threshold:.4});document.querySelectorAll('video').forEach(v=>o.observe(v))}
 </script>
