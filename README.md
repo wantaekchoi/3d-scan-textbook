@@ -11,6 +11,6 @@ pip install pycolmap numpy pillow
 python solve.py make/walk.mp4
 ```
 
-[전시실](https://wantaekchoi.github.io/3d-scan-textbook/ex1/3d.html?noanim)과 [거리](https://wantaekchoi.github.io/3d-scan-textbook/ex2/3d.html?noanim)의 완성된 3D는 브라우저에서 볼 수 있습니다.
+[전시실](https://wantaekchoi.github.io/3d-scan-textbook/ex1/3d.html?noanim), [거리](https://wantaekchoi.github.io/3d-scan-textbook/ex2/3d.html?noanim), [시간을 멈춘 횡단보도](https://wantaekchoi.github.io/3d-scan-textbook/ex2/stop-3d.html?noanim)의 완성된 3D는 브라우저에서 볼 수 있습니다.
 
 예제 영상은 모두 코드로 만든 가상 공간에서 촬영했습니다. 전시실을 만드는 코드는 [`make`](make) 폴더에 있습니다.
